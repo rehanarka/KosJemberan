@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function PlaceholdersAndVanishInput({
+  value: controlledValue,
   placeholders,
   onChange,
   onSubmit,
 }: {
+  value?: string;
   placeholders: string[];
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
@@ -45,8 +47,9 @@ export function PlaceholdersAndVanishInput({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const newDataRef = useRef<any[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState("");
+  const [internalValue, setInternalValue] = useState("");
   const [animating, setAnimating] = useState(false);
+  const value = controlledValue ?? internalValue;
 
   const draw = useCallback(() => {
     if (!inputRef.current) return;
@@ -141,7 +144,9 @@ export function PlaceholdersAndVanishInput({
         if (newDataRef.current.length > 0) {
           animateFrame(pos - 8);
         } else {
-          setValue("");
+          if (controlledValue === undefined) {
+            setInternalValue("");
+          }
           setAnimating(false);
         }
       });
@@ -192,7 +197,9 @@ export function PlaceholdersAndVanishInput({
       <input
         onChange={(e) => {
           if (!animating) {
-            setValue(e.target.value);
+            if (controlledValue === undefined) {
+              setInternalValue(e.target.value);
+            }
             onChange && onChange(e);
           }
         }}

@@ -4,7 +4,7 @@ import SplitText from "@/components/reactBits/SplitText";
 
 export default function Tasdda() {
   return (
-    <main className="h-screen mt-20 bg-slate-50">
+    <main className="h-screen bg-slate-50 pt-24">
     </main>
   );
 }
