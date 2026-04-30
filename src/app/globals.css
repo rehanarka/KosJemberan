@@ -49,6 +49,7 @@
 }
 
 :root {
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -115,6 +116,28 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ukuran scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* track (background) */
+::-webkit-scrollbar-track {
+  background: #f1f5f9; /* slate-100 */
+}
+
+/* thumb (yang digeser) */
+::-webkit-scrollbar-thumb {
+  background: #10b981; /* hijau */
+  border-radius: 999px;
+}
+
+/* hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #059669;            /* Chrome, Safari */
 }
 
 @layer base {

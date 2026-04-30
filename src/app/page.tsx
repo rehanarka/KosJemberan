@@ -1,14 +1,57 @@
 "use client";
 
-import SplitText from "@/components/SplitText";
+import { useState } from "react";
+import SplitText from "@/components/reactBits/SplitText";
+import { InputanUi } from "@/components/reactBits/placeholders";
+import KosCards from "@/components/Cards/kosCards";
+import PlaceCards from "@/components/Cards/placeCards"
+import Footer from "@/components/footer";
 
 export default function Home() {
+  const filterButtons = ["UNEJ", "POLIJE", "SUMBERSARI", "PATRANG", "KALIWATES"];
+  const [activeFilter, setActiveFilter] = useState("UNEJ");
+
   return (
-    <main className="h-screen mt-20 bg-slate-50">
-      <section className="flex mt-10 justify-center flex-col items-center">
-        <SplitText text="Cari Kosan di Jember Tanpa Ribet." className="text-4xl font-semibold text-center" delay={150} duration={1.8} ease="power3.out(1, 0.3)" splitType="words" from={{ opacity: 0, y: 40 }} to={{ opacity: 1, y: 0 }} threshold={0.1} rootMargin="-100px" textAlign="center"/>
-        <SplitText text="Temukan kos impian dekat kampusmu!" className="text-md font-light tracking-widest text-center " delay={150} duration={1.8} ease="power3.out(1, 0.3)" splitType="lines" from={{ opacity: 0, y: 40 }} to={{ opacity: 1, y: 0 }} threshold={0.1} rootMargin="-100px" textAlign="center"/>
-        <input type="text" />
+    <main className="min-h-screen bg-slate-50 pt-24">
+      <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-16 text-center sm:py-20">
+        <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-[#00885D]">
+          Platform pencarian kos area Jember
+        </span>
+        <SplitText text="Cari kosan di Jember tanpa ribet." className="mt-6 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl" splitType="lines" />
+        <SplitText text="Temukan kos yang dekat kampus, sesuai budget, dan nyaman buat ditempati." className="mt-4 max-w-2xl text-sm font-light tracking-wide text-slate-600 sm:text-base" splitType="chars" />
+        <InputanUi />
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {filterButtons.map((filterButton) => (
+            <button key={filterButton} onClick={() => setActiveFilter(filterButton)} className={`rounded-full px-5 py-2 text-sm transition ${activeFilter === filterButton ? "bg-[#00885D] text-white hover:cursor-pointer hover:bg-green-600" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:cursor-pointer hover:bg-slate-100"}`}>
+              {filterButton}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16">
+        <div className="rounded-3xl bg-white px-5 py-6 shadow-sm sm:px-6 sm:py-7">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">Kos Terbaru</h1>
+              <p className="mt-1 text-sm text-slate-600">Pilihan kos yang sedang banyak dicari di sekitar {activeFilter}.</p>
+            </div>
+            <span className="text-sm font-medium text-[#00885D] sm:text-base">Kos Disekitar: {activeFilter}</span>
+          </div>
+          <KosCards activeFilter={activeFilter} />
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4">
+        <div className="mb-8 text-center">
+          <h1 className="text-xl font-semibold text-slate-900 md:text-2xl">Informasi Area Populer Mahasiswa</h1>
+          <p className="mt-2 text-sm text-slate-600">Beberapa area yang sering jadi pilihan mahasiswa saat mencari kos di Jember.</p>
+        </div>
+        <PlaceCards />
+      </section>
+
+      <section>
+        <Footer />
       </section>
     </main>
   );
