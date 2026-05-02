@@ -162,7 +162,7 @@ export default function KosCards({ activeFilter, searchValue = "" }: KosCardsPro
       ))}
 
       {filteredKos.length === 0 && (
-        <div className="w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">Belum ada data kos untuk area {activeFilter}.</div>
+        <div className="w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">Belum ada data kos yang anda cari.</div>
       )}
     </div>
   );

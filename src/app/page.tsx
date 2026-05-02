@@ -10,7 +10,7 @@ import Header from "@/components/header"
 
 export default function Home() {
   const filterButtons = ["UNEJ", "Polije", "Unmuh", "UIN Khas", "Patrang"];
-  const [activeFilter, setActiveFilter] = useState("UNEJ");
+  const [activeFilter, setActiveFilter] = useState("]");
   const [searchValue, setSearchValue] = useState("")
 
   return (
@@ -21,7 +21,7 @@ export default function Home() {
           Platform pencarian kos area Jember
         </span>
         <SplitText text="Cari kosan di Jember tanpa ribet." className="mt-6 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl" splitType="lines" />
-        <SplitText text="Temukan kos yang dekat kampus, sesuai budget, dan nyaman buat ditempati." className="mt-4 mb-8 max-w-2xl text-sm font-light tracking-wide text-slate-600 sm:text-base" splitType="chars" />
+        <SplitText duration={0.3} text="Temukan kos yang dekat kampus, sesuai budget, dan nyaman buat ditempati." className="mt-4 mb-8 max-w-2xl text-sm font-light tracking-wide text-slate-600 sm:text-base" splitType="chars" />
         <InputanUi value={searchValue} onValueChange={setSearchValue} />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {filterButtons.map((filterButton) => (
