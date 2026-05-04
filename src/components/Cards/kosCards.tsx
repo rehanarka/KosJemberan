@@ -131,9 +131,11 @@ function normalizeSearch(text: string) {
 
 export default function KosCards({ activeFilter, searchValue = "" }: KosCardsProps) {
   const normalizedSearch = normalizeSearch(searchValue);
+  const kosNormal = kosList.map
 
   const filteredKos = kosList.filter((kos) => {
-    const matchesFilter = kos.jarak_kampus.toLowerCase().includes(activeFilter.toLowerCase());
+    const matchesFilter = 
+    !normalizeSearch ||  kos.jarak_kampus.toLowerCase().includes(activeFilter.toLowerCase());
     const searchableText = normalizeSearch([kos.nama_kos, kos.alamat, kos.kampus_terdekat, kos.kecamatan, kos.jarak_kampus].join(" "));
     const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
 

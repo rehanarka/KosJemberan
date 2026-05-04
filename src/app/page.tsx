@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import SplitText from "@/components/reactBits/SplitText";
+import TextType from "@/components/reactBits/TextType";
 import { InputanUi } from "@/components/reactBits/placeholders";
 import KosCards, { kosList } from "@/components/Cards/kosCards";
 import PlaceCards from "@/components/Cards/placeCards";
 import Link from "next/link";
 import Header from "@/components/header"
+import Footer from "@/components/footer";
 
 export default function Home() {
   const filterButtons = ["UNEJ", "Polije", "Unmuh", "UIN Khas", "Patrang"];
-  const [activeFilter, setActiveFilter] = useState("]");
+  const [activeFilter, setActiveFilter] = useState("");
   const [searchValue, setSearchValue] = useState("")
 
   return (
@@ -21,7 +23,7 @@ export default function Home() {
           Platform pencarian kos area Jember
         </span>
         <SplitText text="Cari kosan di Jember tanpa ribet." className="mt-6 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl" splitType="lines" />
-        <SplitText duration={0.3} text="Temukan kos yang dekat kampus, sesuai budget, dan nyaman buat ditempati." className="mt-4 mb-8 max-w-2xl text-sm font-light tracking-wide text-slate-600 sm:text-base" splitType="chars" />
+        <TextType text={["Temukan kos idaman sesuai dengan keinginan anda."]} typingSpeed={30} pauseDuration={1500} showCursor cursorCharacter="|" loop={false} className="text-gray-400 mb-4"/>
         <InputanUi value={searchValue} onValueChange={setSearchValue} />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {filterButtons.map((filterButton) => (
@@ -52,6 +54,7 @@ export default function Home() {
         </div>
         <PlaceCards />
       </section>
+      <Footer/>
     </main>
   );
 }

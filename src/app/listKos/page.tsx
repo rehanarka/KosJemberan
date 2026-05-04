@@ -5,6 +5,7 @@ import CheckBox from "@/utils/checkBox"
 import Slider from "@mui/material/Slider";
 import { useEffect, useState } from "react";
 import { kosList } from "@/components/Cards/kosCards";
+import Footer from "@/components/footer";
 
 function formatHarga(value: number) {
   if (value >= 1000000) return `${value / 1000000}JT`;
@@ -59,7 +60,7 @@ export default function Tasdda() {
     <main className="min-h-screen bg-slate-50">
       <HeaderInner searchValue={searchValue} onSearchChange={setSearchValue} />
       <section className="grid grid-cols-[280px_1fr] gap-6 px-4 py-28">
-        <div className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
           <p className="mt-1 text-sm text-slate-500">Pilih tipe kos yang kamu cari.</p>
           <div className="mt-4 border-t border-slate-100 pt-4 space-y-4">
@@ -77,8 +78,8 @@ export default function Tasdda() {
               <span>Ke atas</span>
             </div>
           </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        </section>
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-xl font-semibold text-slate-900">Daftar Kos</h1>
@@ -121,8 +122,9 @@ export default function Tasdda() {
               Belum ada kos yang cocok dengan filter kamu.
             </div>
           )}
-        </div>
+        </section>
       </section>
+      <Footer/>
     </main>
   );
 }
