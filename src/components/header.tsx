@@ -21,7 +21,7 @@ export default function Header(){
                 <Link href="/Tentang" className={navClass("/Tentang")}>Tentang</Link>
                 <Link href="/listKos" className={navClass("/listKos")}>ListKos</Link>
             </div>
-            <Link href="/Login">
+            <Link href="/Auth/Login">
                 <motion.div initial={{ x:10, opacity:0 }} animate={{ x:0, opacity:1 }} transition={{duration:0.5}}   className="bg-[#00885D] text-white w-20 px-4 py-2 rounded-lg tracking-widest hover:bg-green-600 hover:cursor-pointer">
                     Login
                 </motion.div>

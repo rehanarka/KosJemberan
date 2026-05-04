@@ -156,6 +156,11 @@ export function PlaceholdersAndVanishInput({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !animating) {
+      if (controlledValue !== undefined) {
+        e.preventDefault();
+        onSubmit && onSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
+        return;
+      }
       vanishAndSubmit();
     }
   };
@@ -176,7 +181,9 @@ export function PlaceholdersAndVanishInput({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    vanishAndSubmit();
+    if (controlledValue === undefined) {
+      vanishAndSubmit();
+    }
     onSubmit && onSubmit(e);
   };
   return (

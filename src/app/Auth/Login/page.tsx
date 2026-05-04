@@ -1,0 +1,115 @@
+
+"use client"
+
+import Link from "next/link";
+import {motion} from "motion/react"
+import { useRouter } from "next/navigation";
+import { Login } from "@/app/services/auth";
+import { useState } from "react";
+
+export default function LoginPage() {
+    const [status, setStatus] = useState<"error" | "success" | "">("");
+    const [message, setMessage] = useState("");
+    const [email,setEmail] = useState("");
+    const [password,setPassword] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+    const router = useRouter();
+  
+    const handleLogin = async (e: React.FormEvent) => {
+      e.preventDefault();
+  
+      if (!email) {
+        setStatus("error");
+        setMessage("Email tidak boleh kosong.");
+        return;
+      }
+  
+      if (!password) {
+        setStatus("error");
+        setMessage("Password tidak boleh kosong.");
+        return;
+      }
+      
+  
+      if (password.length < 8) {
+        setStatus("error");
+        setMessage("Password minimal 8 karakter.");
+        return;
+      }
+  
+      setIsLoading(true);
+      setStatus("");
+      setMessage("");
+  
+      const { error, role } = await Login(email, password);
+      if (error) {
+          if(error.message.includes("Invalid login credentials")){
+            setStatus("error");
+            setMessage("Email atau Password salah");
+          } else {
+              setStatus("error");
+              setMessage(error.message);
+          }
+          setIsLoading(false);
+          return;
+          }
+  
+      setStatus("success");
+      setMessage("Login berhasil.");
+      setIsLoading(false);
+      setTimeout(() => {
+        if (role === "owner") {
+          router.push("/Owner/Dashboard");
+          return;
+        }
+        router.push("/");
+      }, 1200);
+    };
+
+  return (
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+      <motion.div initial={{opacity:0, y:10}} animate={{ y:0, opacity:1 }} transition={{duration:0.5}}   className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm border border-slate-100">
+        <div className="text-center">
+          <h1 className="text-3xl font-black tracking-wider text-[#00885D]">
+            KosJemberan
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Masuk untuk mencari dan menyimpan kos favoritmu.
+          </p>
+        </div>
+
+        <form onSubmit={handleLogin} className="mt-8 space-y-5">
+          <div>
+            <label className="text-sm font-medium text-slate-700">Email</label>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Masukkan email" autoComplete="off" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100"/>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-slate-700">Password</label>
+            <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Masukkan password" autoComplete="off" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100"/>
+          </div>
+
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-slate-500">
+              <input type="checkbox" className="accent-[#00885D]" />Ingat saya
+            </label>
+            <Link href="#" className="text-[#00885D] hover:underline">Lupa password?</Link>
+          </div>
+
+          <button type="submit" disabled={isLoading} className="w-full rounded-xl bg-[#00885D] py-3 text-sm font-semibold text-white transition hover:bg-green-700 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60">
+            {isLoading ? "Memproses..." : "Masuk"}
+          </button>
+          {message && (
+            <p className={`text-center rounded-lg px-4 py-2 text-sm ${status === "success" ? "bg-emerald-50 text-[#00885D]" : "bg-red-50 text-red-600"}`}>
+              {message}
+            </p>
+          )}
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-500">Belum punya akun?{" "}
+          <Link href="/Auth/Register" className="font-semibold text-[#00885D] hover:underline">Daftar</Link>
+        </p>
+      </motion.div>
+    </main>
+  );
+}

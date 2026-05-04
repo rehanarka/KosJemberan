@@ -27,7 +27,7 @@ export default function Home() {
         <InputanUi value={searchValue} onValueChange={setSearchValue} />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {filterButtons.map((filterButton) => (
-            <button key={filterButton} onClick={() => setActiveFilter(filterButton)} className={`rounded-full px-5 py-2 text-sm transition ${activeFilter === filterButton ? "bg-[#00885D] text-white hover:cursor-pointer hover:bg-green-600" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:cursor-pointer hover:bg-slate-100"}`}>
+            <button key={filterButton} onClick={() => setActiveFilter(prev => (prev === filterButton ? "" : filterButton))} className={`rounded-full px-5 py-2 text-sm transition ${activeFilter === filterButton ? "bg-[#00885D] text-white hover:cursor-pointer hover:bg-green-600" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:cursor-pointer hover:bg-slate-100"}`}>
               {filterButton}
             </button>
           ))}
