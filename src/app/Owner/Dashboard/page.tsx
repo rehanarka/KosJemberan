@@ -1,17 +1,32 @@
 "use client";
 
+import { GetOwnerKos, KosItem } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import Link from "next/link";
-import { kosList } from "@/components/Cards/kosCards";
+import { useEffect, useState } from "react";
 
 export default function OwnerDashboardPage() {
+  const [kosList, setKosList] = useState<KosItem[]>([]);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const loadOwnerKos = async () => {
+      const { data, error } = await GetOwnerKos();
+      setKosList(data);
+      if (error) {
+        setMessage(error.message || "Data kos owner belum bisa diambil.");
+      }
+    };
+    loadOwnerKos();
+  }, []);
+
   const kosAktif = kosList.length;
-  const requestBaru = 4;
-  const rataHarga = Math.round(kosList.reduce((total, kos) => total + kos.harga, 0) / kosList.length);
+  const requestBaru = 0;
+  const rataHarga = kosList.length > 0 ? Math.round(kosList.reduce((total, kos) => total + kos.harga, 0) / kosList.length) : 0;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-28">
-      <section className="mx-auto flex max-w-6xl gap-6">
+    <main className="min-h-screen overflow-hidden bg-slate-50">
+      <section className=" flex  gap-6">
         <OwnerSidebar />
         <div className="flex-1 space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -24,6 +39,7 @@ export default function OwnerDashboardPage() {
                 + Tambah Kos
               </Link>
             </div>
+            {message && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{message}</p>}
           </div>
           <div className="grid grid-cols-3 gap-5">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -38,7 +54,7 @@ export default function OwnerDashboardPage() {
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-sm text-slate-500">Rata-rata Harga</p>
-              <h2 className="mt-2 text-3xl font-bold text-slate-900">Rp {rataHarga.toLocaleString("id-ID")}</h2>
+              <h2 className="mt-2 text-3xl font-bold text-slate-900">{rataHarga > 0 ? `Rp ${rataHarga.toLocaleString("id-ID")}` : "-"}</h2>
               <p className="mt-2 text-xs text-slate-400">Rata-rata harga listing kos</p>
             </div>
           </div>
@@ -51,7 +67,7 @@ export default function OwnerDashboardPage() {
               <div className="mt-5 space-y-4">
                 {kosList.slice(0, 3).map((kos) => (
                   <div key={kos.id} className="flex items-center gap-4 rounded-xl border border-slate-200 p-3">
-                    <img src={kos.image} alt={kos.nama_kos} className="h-18 w-24 rounded-lg object-cover" />
+                    <img src={kos.image || "https://placehold.co/400x300?text=KosJemberan"} alt={kos.nama_kos} onError={(e) => { e.currentTarget.src = "https://placehold.co/400x300?text=KosJemberan"; }} className="h-20 w-28 shrink-0 rounded-lg bg-slate-100 object-cover" />
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate font-semibold text-slate-900">{kos.nama_kos}</h3>
                       <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
@@ -59,6 +75,7 @@ export default function OwnerDashboardPage() {
                     </div>
                   </div>
                 ))}
+                {kosList.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada kos yang tersimpan untuk akun owner ini.</div>}
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -67,8 +84,8 @@ export default function OwnerDashboardPage() {
                 <Link href="/Owner/Kos/Create" className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                   Tambah data kos baru
                 </Link>
-                <Link href="/Owner/Request" className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-                  Cek request calon penyewa
+                <Link href="/Owner/Kos/Request" className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                  Cek request calon kos
                 </Link>
                 <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-[#00885D]">
                   Pastikan data alamat, kampus terdekat, dan harga terisi lengkap sebelum kos dipublikasikan.

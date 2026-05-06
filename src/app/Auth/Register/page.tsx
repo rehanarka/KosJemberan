@@ -62,10 +62,10 @@ export default function RegistrasiPage() {
     }
 
     setStatus("success");
-    setMessage("Akun berhasil dibuat. Silakan masuk.");
+    setMessage("Akun berhasil dibuat.");
     setIsLoading(false);
     setTimeout(() => {
-        router.push("/Auth/Login");
+        router.push("/Auth/Login?registered=1");
     }, 1200);
 };
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import {motion} from "motion/react"
 import { useRouter } from "next/navigation";
 import { Login } from "@/app/services/auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function LoginPage() {
     const [status, setStatus] = useState<"error" | "success" | "">("");
@@ -14,6 +14,14 @@ export default function LoginPage() {
     const [password,setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+
+    useEffect(() => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("registered") === "1") {
+        setStatus("success");
+        setMessage("Akun berhasil dibuat. Silakan masuk.");
+      }
+    }, []);
   
     const handleLogin = async (e: React.FormEvent) => {
       e.preventDefault();

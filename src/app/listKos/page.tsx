@@ -1,11 +1,11 @@
 "use client";
 
+import { GetKos, KosItem } from "@/app/services/kos";
 import HeaderInner from "@/components/headerInner";
-import CheckBox from "@/utils/checkBox"
+import Footer from "@/components/footer";
+import CheckBox from "@/utils/checkBox";
 import Slider from "@mui/material/Slider";
 import { useEffect, useState } from "react";
-import { kosList } from "@/components/Cards/kosCards";
-import Footer from "@/components/footer";
 
 function formatHarga(value: number) {
   if (value >= 1000000) return `${value / 1000000}JT`;
@@ -28,6 +28,7 @@ export default function Tasdda() {
   const [searchValue, setSearchValue] = useState("");
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [kosList, setKosList] = useState<KosItem[]>([]);
 
   const normalizedSearch = normalizeSearch(searchValue);
 
@@ -45,7 +46,15 @@ export default function Tasdda() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setSearchValue(params.get("search") ?? "");
-    }, []);
+  }, []);
+
+  useEffect(() => {
+    const loadKos = async () => {
+      const { data } = await GetKos();
+      setKosList(data);
+    };
+    loadKos();
+  }, []);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -124,7 +133,7 @@ export default function Tasdda() {
           )}
         </section>
       </section>
-      <Footer/>
+      <Footer />
     </main>
   );
 }

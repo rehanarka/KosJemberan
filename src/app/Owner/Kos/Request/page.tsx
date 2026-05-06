@@ -2,20 +2,18 @@
 
 import OwnerSidebar from "@/components/ownerSidebar";
 
-const requests = [
-  { id: 1, nama: "Rafi Ahmad", kos: "Kos Putra Arvin", status: "Menunggu" },
-  { id: 2, nama: "Nabila Putri", kos: "Kos Putri Mawar", status: "Diterima" },
-];
+const requests: { id: string; nama: string; kos: string; status: "Diterima" | "Menunggu"; }[] = [];
 
 export default function OwnerRequestPage() {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-28">
-      <section className="mx-auto flex max-w-6xl gap-6">
+    <main className="bg-slate-50">
+      <section className="flex gap-6">
         <OwnerSidebar />
         <div className="flex-1 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-semibold text-slate-900">Request</h1>
-          <p className="mt-2 text-sm text-slate-500">Daftar permintaan calon penyewa kos.</p>
+          <p className="mt-2 text-sm text-slate-500">Daftar permintaan upload kos.</p>
           <div className="mt-6 space-y-4">
+            {requests.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada request yang masuk.</div>}
             {requests.map((request) => (
               <div key={request.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
                 <div>

@@ -1,7 +1,10 @@
 "use client";
 
+import { TambahKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon"];
 
 const initialForm = {
   nama_kos: "",
@@ -11,33 +14,116 @@ const initialForm = {
   alamat: "",
   kampus_terdekat: "",
   kecamatan: "",
-  image_url: "",
+  fasilitas: [] as string[],
 };
 
 export default function OwnerCreateKosPage() {
-  const [form, setForm] = useState(initialForm);
+  const [status, setStatus] = useState<"success" | "error" | "">("");
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [form, setForm] = useState(initialForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [detailImages, setDetailImages] = useState<File[]>([]);
+
+  const previewUrl = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : "", [imageFile]);
+  const detailPreviewUrls = useMemo(() => detailImages.map((file) => URL.createObjectURL(file)), [detailImages]);
 
   const handleChange = (field: keyof typeof initialForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleFasilitasChange = (value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      fasilitas: prev.fasilitas.includes(value) ? prev.fasilitas.filter((item) => item !== value) : [...prev.fasilitas, value],
+    }));
+  };
+
+  const resetForm = (clearFeedback = true) => {
+    setForm(initialForm);
+    setImageFile(null);
+    setDetailImages([]);
+    if (clearFeedback) {
+      setStatus("");
+      setMessage("");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage("Data kos siap disimpan ke database setelah Supabase insert disambungkan.");
+
+    if (!imageFile) {
+      setStatus("error");
+      setMessage("Gambar kos wajib diupload.");
+      return;
+    }
+
+    if (!form.nama_kos) {
+      setStatus("error");
+      setMessage("Nama kos tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.harga) {
+      setStatus("error");
+      setMessage("Harga tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.alamat) {
+      setStatus("error");
+      setMessage("Alamat tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.jarak_kampus) {
+      setStatus("error");
+      setMessage("Jarak kampus tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.kampus_terdekat) {
+      setStatus("error");
+      setMessage("Kampus terdekat tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.kecamatan) {
+      setStatus("error");
+      setMessage("Kecamatan tidak boleh kosong.");
+      return;
+    }
+
+    setIsLoading(true);
+    setStatus("");
+    setMessage("");
+
+    const { error } = await TambahKos({ ...form, harga: Number(form.harga) }, imageFile, detailImages);
+
+    if (error) {
+      setStatus("error");
+      setMessage(error.message || "Gagal menambahkan kos.");
+      setIsLoading(false);
+      return;
+    }
+
+    setStatus("success");
+    setMessage("Data kos berhasil ditambahkan.");
+    setIsLoading(false);
+    resetForm(false);
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-28">
-      <section className="mx-auto flex max-w-6xl gap-6">
+    <main className="min-h-screen bg-slate-50">
+      <section className="flex gap-6">
         <OwnerSidebar />
-        <div className="flex-1 space-y-6">
+        <div className="flex-1 space-y-6 mt-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h1 className="text-2xl font-semibold text-slate-900">Tambah Kos</h1>
-            <p className="mt-2 text-sm text-slate-500">Isi data kos sesuai kolom yang nanti dipakai di database dan halaman pencarian.</p>
+            <p className="mt-2 text-sm text-slate-500">Isi data kos sesuai kolom yang dipakai di database dan halaman pencarian.</p>
           </div>
           <div className="grid grid-cols-[1.2fr_0.8fr] gap-5">
-            <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm overflow-y-auto max-h-[calc(100vh-140px)]">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-700">Nama Kos</label>
@@ -53,7 +139,7 @@ export default function OwnerCreateKosPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Harga / Bulan</label>
-                  <input value={form.harga} onChange={(e) => handleChange("harga", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="750000" />
+                  <input value={form.harga} onChange={(e) => handleChange("harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="750000" />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Jarak Kampus</label>
@@ -72,32 +158,60 @@ export default function OwnerCreateKosPage() {
                   <input value={form.kecamatan} onChange={(e) => handleChange("kecamatan", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Sumbersari" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-slate-700">Image URL</label>
-                  <input value={form.image_url} onChange={(e) => handleChange("image_url", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="https://..." />
+                  <label className="text-sm font-medium text-slate-700">Foto Depan / Cover</label>
+                  <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
+                </div>
+                <div className="col-span-2">
+                  <label className="text-sm font-medium text-slate-700">Foto Detail Kamar</label>
+                  <input type="file" accept="image/*" multiple onChange={(e) => setDetailImages(Array.from(e.target.files ?? []))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
+                  <p className="mt-2 text-xs text-slate-500">Upload beberapa foto kamar, kamar mandi, dapur, atau bagian dalam lainnya.</p>
+                </div>
+                <div className="col-span-2">
+                  <label className="text-sm font-medium text-slate-700">Fasilitas</label>
+                  <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4">
+                    {fasilitasOptions.map((item) => (
+                      <label key={item} className="flex items-center gap-2 text-sm text-slate-700">
+                        <input type="checkbox" checked={form.fasilitas.includes(item)} onChange={() => handleFasilitasChange(item)} className="h-4 w-4 accent-[#00885D]" />
+                        <span>{item}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="mt-6 flex items-center gap-3">
-                <button type="submit" className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700">
-                  Simpan Draft
+                <button type="submit" disabled={isLoading} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
+                  {isLoading ? "Menyimpan..." : "Simpan Kos"}
                 </button>
-                <button type="button" onClick={() => setForm(initialForm)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                <button type="button" onClick={() => resetForm()} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                   Reset
                 </button>
               </div>
-              {message && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-[#00885D]">{message}</p>}
+              {message && <p className={`mt-4 rounded-xl px-4 py-3 text-sm ${status === "success" ? "bg-emerald-50 text-[#00885D]" : "bg-red-50 text-red-600"}`}>{message}</p>}
             </form>
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-lg font-semibold text-slate-900">Preview Singkat</h2>
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
-                <div className="flex h-44 items-center justify-center bg-slate-100 text-sm text-slate-400">
-                  {form.image_url ? <img src={form.image_url} alt={form.nama_kos || "Preview kos"} className="h-full w-full object-cover" /> : "Preview gambar kos"}
+                <div className="flex h-64 items-center justify-center bg-slate-100 text-sm text-slate-400">
+                  {previewUrl ? <img src={previewUrl} alt={form.nama_kos || "Preview kos"} className="h-full w-full object-cover" /> : "Preview gambar kos"}
                 </div>
                 <div className="p-4">
-                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{form.kategori_kos || "Kategori"}</span>
+                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{form.kategori_kos}</span>
                   <h3 className="mt-3 text-lg font-semibold text-slate-900">{form.nama_kos || "Nama kos akan muncul di sini"}</h3>
                   <p className="mt-1 text-sm text-slate-500">{form.jarak_kampus || "Jarak kampus"}</p>
                   <p className="mt-1 text-sm text-slate-500">{form.alamat || "Alamat lengkap kos"}</p>
+                  <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas belum dipilih"}</p>
                   <p className="mt-3 font-bold text-[#00885D]">{form.harga ? `Rp ${Number(form.harga).toLocaleString("id-ID")}/bulan` : "Harga belum diisi"}</p>
+                </div>
+              </div>
+              <div className="mt-4">
+                <h3 className="text-sm font-medium text-slate-700">Preview Foto Detail</h3>
+                <div className="mt-3 grid grid-cols-3 gap-3">
+                  {detailPreviewUrls.map((preview, index) => (
+                    <div key={preview} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                      <img src={preview} alt={`Preview detail ${index + 1}`} className="h-24 w-full object-cover" />
+                    </div>
+                  ))}
+                  {detailPreviewUrls.length === 0 && <div className="col-span-3 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500">Belum ada foto detail yang dipilih.</div>}
                 </div>
               </div>
             </div>
