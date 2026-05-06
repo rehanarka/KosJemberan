@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 export default function OwnerDashboardPage() {
   const [kosList, setKosList] = useState<KosItem[]>([]);
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadOwnerKos = async () => {
@@ -16,6 +17,7 @@ export default function OwnerDashboardPage() {
       if (error) {
         setMessage(error.message || "Data kos owner belum bisa diambil.");
       }
+      setIsLoading(false);
     };
     loadOwnerKos();
   }, []);
@@ -65,17 +67,32 @@ export default function OwnerDashboardPage() {
                 <Link href="/Owner/Kos/Create" className="text-sm font-medium text-[#00885D]">Tambah Baru</Link>
               </div>
               <div className="mt-5 space-y-4">
-                {kosList.slice(0, 3).map((kos) => (
-                  <div key={kos.id} className="flex items-center gap-4 rounded-xl border border-slate-200 p-3">
-                    <img src={kos.image || "https://placehold.co/400x300?text=KosJemberan"} alt={kos.nama_kos} onError={(e) => { e.currentTarget.src = "https://placehold.co/400x300?text=KosJemberan"; }} className="h-20 w-28 shrink-0 rounded-lg bg-slate-100 object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-semibold text-slate-900">{kos.nama_kos}</h3>
-                      <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
-                      <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+                {isLoading ? (
+                  [1, 2, 3].map((item) => (
+                    <div key={item} className="flex items-center gap-4 rounded-xl border border-slate-200 p-3">
+                      <div className="h-20 w-28 shrink-0 animate-pulse rounded-lg bg-slate-100"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="h-5 w-32 animate-pulse rounded-lg bg-slate-100"></div>
+                        <div className="h-4 w-full animate-pulse rounded-lg bg-slate-100"></div>
+                        <div className="h-4 w-24 animate-pulse rounded-lg bg-slate-100"></div>
+                      </div>
                     </div>
-                  </div>
-                ))}
-                {kosList.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada kos yang tersimpan untuk akun owner ini.</div>}
+                  ))
+                ) : (
+                  <>
+                    {kosList.slice(0, 3).map((kos) => (
+                      <div key={kos.id} className="flex items-center gap-4 rounded-xl border border-slate-200 p-3">
+                        <img src={kos.image || "https://placehold.co/400x300?text=KosJemberan"} alt={kos.nama_kos} onError={(e) => { e.currentTarget.src = "https://placehold.co/400x300?text=KosJemberan"; }} className="h-20 w-28 shrink-0 rounded-lg bg-slate-100 object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate font-semibold text-slate-900">{kos.nama_kos}</h3>
+                          <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
+                          <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+                        </div>
+                      </div>
+                    ))}
+                    {kosList.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada kos yang tersimpan untuk akun owner ini.</div>}
+                  </>
+                )}
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

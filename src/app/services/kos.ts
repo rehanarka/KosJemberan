@@ -12,6 +12,7 @@ export type KosItem = {
   kecamatan: string;
   fasilitas: string[];
   image: string;
+  kontak_pemilik: string;
   created_at?: string | null;
 };
 
@@ -23,7 +24,16 @@ export type KosForm = {
   alamat: string;
   kampus_terdekat: string;
   kecamatan: string;
+  kontak_pemilik: string;
   fasilitas: string[];
+};
+
+export type KosPhoto = {
+  id: string;
+  kos_id: string;
+  image_url: string;
+  tipe_foto?: string | null;
+  urutan?: number | null;
 };
 
 const uploadKosImage = async (supabase: ReturnType<typeof createClient>, file: File, filePrefix: string) => {
@@ -52,6 +62,7 @@ const mapKosItem = (item: any): KosItem => ({
   kecamatan: item.kecamatan ?? "",
   fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
   image: item.image_url || "",
+  kontak_pemilik: item.kontak_pemilik,
   created_at: item.created_at ?? null,
 });
 
@@ -75,6 +86,37 @@ export async function GetOwnerKos() {
   }
 
   return { data: (data ?? []).map(mapKosItem), error: null };
+}
+
+export async function GetKosById(kosId: string) {
+  const supabase = createClient();
+  const { data, error } = await supabase.from("kos").select("*").eq("id", kosId).maybeSingle();
+
+  if (error) {
+    return { data: null, error };
+  }
+
+  return { data: data ? mapKosItem(data) : null, error: null };
+}
+
+export async function GetKosPhotos(kosId: string) {
+  const supabase = createClient();
+  const { data, error } = await supabase.from("kos_foto").select("*").eq("kos_id", kosId).order("urutan", { ascending: true });
+
+  if (error) {
+    return { data: [], error };
+  }
+
+  return {
+    data: (data ?? []).map((item: any) => ({
+      id: String(item.id),
+      kos_id: String(item.kos_id),
+      image_url: item.image_url ?? "",
+      tipe_foto: item.tipe_foto ?? null,
+      urutan: item.urutan ?? null,
+    })) as KosPhoto[],
+    error: null,
+  };
 }
 
 export async function TambahKos(kos: KosForm, imageFile: File | null, detailImages: File[] = []) {
@@ -103,6 +145,7 @@ export async function TambahKos(kos: KosForm, imageFile: File | null, detailImag
     kampus_terdekat: kos.kampus_terdekat,
     kecamatan: kos.kecamatan,
     fasilitas: kos.fasilitas,
+    kontak_pemilik: `https://wa.me/${kos.kontak_pemilik}`,
     image_url: coverUrl,
   }).select("id").single();
 

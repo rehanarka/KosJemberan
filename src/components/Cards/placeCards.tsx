@@ -1,23 +1,29 @@
 "use client";
 
-import { KosItem } from "@/app/services/kos";
 import { motion } from "motion/react";
 
-type PlaceCardsProps = {
-  kosList?: KosItem[];
-};
+const placeCard = [
+  {
+    id: "1",
+    wilayah: "Tegal Boto",
+    deskripsi: "Wilayah dekat dengan kampus UNEJ dan ramai jadi pilihan mahasiswa baru setiap semester.",
+    foto: "https://1.bp.blogspot.com/-gfEsKC3IcUs/XwXL3ra3q8I/AAAAAAAAACY/Gyh0ntwMNgAyJy_3eevcXG9rNOFeZiYGACK4BGAsYHg/s800/Mari-Mengenal-Universitas-Jember-Kampus-Elit-Lainnya-di-Jawa-Timur.jpg",
+  },
+  {
+    id: "2",
+    wilayah: "Sumbersari",
+    deskripsi: "Akses ke kampus, tempat makan, dan kebutuhan harian cukup lengkap untuk anak kos.",
+    foto: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgT34-HP_IzbLXN_bQcLSPc8qIFoWBIt7nH7tnaKhf9B6YSebuW0ZtCzSSjpREXk8h1sEqIx7jFI3En_rFrZtOh7W2ULXVn-EMzU2MS4RujwyH0bWSqU5eolnhuLUhgGHuxpyA0NVdkaSRL/s1600/WhatsApp+Image+2019-08-23+at+12.40.07+PM+%25281%2529.jpeg",
+  },
+  {
+    id: "3",
+    wilayah: "Kaliwates",
+    deskripsi: "Cocok buat yang cari area strategis dengan akses mudah ke pusat kota dan kampus.",
+    foto: "https://www.indoplaces.com/foto/region/lippo-plaza-jember.jpg",
+  },
+];
 
-export default function PlaceCards({ kosList = [] }: PlaceCardsProps) {
-  const placeCard = Object.values(
-    kosList.reduce((acc, kos) => {
-      if (!acc[kos.kecamatan]) {
-        acc[kos.kecamatan] = { id: kos.kecamatan, wilayah: kos.kecamatan, deskripsi: `Area ${kos.kecamatan} punya akses kos dekat ${kos.kampus_terdekat} dan cocok untuk mahasiswa yang cari lokasi strategis.`, foto: kos.image || "https://placehold.co/400x300?text=KosJemberan", jumlah: 0 };
-      }
-      acc[kos.kecamatan].jumlah += 1;
-      return acc;
-    }, {} as Record<string, { id: string; wilayah: string; deskripsi: string; foto: string; jumlah: number }>)
-  ).sort((a, b) => b.jumlah - a.jumlah).slice(0, 3);
-
+export default function PlaceCards() {
   return (
     <motion.div className="my-12 flex gap-6 overflow-x-auto pb-2 md:mx-auto md:justify-center" initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} transition={{ duration: 1 }} viewport={{ once: true, amount: 0.3 }}>
       {placeCard.map((place) => (
@@ -30,7 +36,6 @@ export default function PlaceCards({ kosList = [] }: PlaceCardsProps) {
           </div>
         </div>
       ))}
-      {placeCard.length === 0 && <div className="w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">Belum ada area populer untuk ditampilkan.</div>}
     </motion.div>
   );
 }

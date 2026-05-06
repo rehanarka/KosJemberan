@@ -156,21 +156,19 @@ export function PlaceholdersAndVanishInput({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !animating) {
-      if (controlledValue !== undefined) {
-        e.preventDefault();
-        onSubmit && onSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
-        return;
-      }
-      vanishAndSubmit();
+      e.preventDefault();
+      vanishAndSubmit(e as unknown as React.FormEvent<HTMLFormElement>);
     }
   };
 
-  const vanishAndSubmit = () => {
+  const vanishAndSubmit = (event?: React.FormEvent<HTMLFormElement>) => {
+    if (!value) return;
     setAnimating(true);
     draw();
+    onSubmit && event && onSubmit(event);
 
-    const value = inputRef.current?.value || "";
-    if (value && inputRef.current) {
+    const inputValue = inputRef.current?.value || "";
+    if (inputValue && inputRef.current) {
       const maxX = newDataRef.current.reduce(
         (prev, current) => (current.x > prev ? current.x : prev),
         0
@@ -181,10 +179,9 @@ export function PlaceholdersAndVanishInput({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (controlledValue === undefined) {
-      vanishAndSubmit();
+    if (!animating) {
+      vanishAndSubmit(e);
     }
-    onSubmit && onSubmit(e);
   };
   return (
     <form

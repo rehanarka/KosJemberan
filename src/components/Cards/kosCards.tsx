@@ -1,6 +1,7 @@
 "use client";
 
 import { KosItem } from "@/app/services/kos";
+import Link from "next/link";
 
 type KosCardsProps = {
   activeFilter: string;
@@ -28,7 +29,7 @@ export default function KosCards({ activeFilter, searchValue = "", kosList = [] 
     const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
     return matchesFilter && matchesSearch;
   });
-
+  
   return (
     <div className="mt-6 flex w-full gap-6 overflow-x-auto pb-2">
       {filteredKos.map((kos) => (
@@ -43,7 +44,7 @@ export default function KosCards({ activeFilter, searchValue = "", kosList = [] 
             <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
             <p className="mt-2 text-sm text-slate-600">{kos.fasilitas.length > 0 ? kos.fasilitas.slice(0, 3).join(", ") : "Kamar nyaman, akses mudah, dan cocok untuk mahasiswa."}</p>
             <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
-            <button className="mt-4 w-full rounded-xl bg-[#00885D] py-2.5 text-sm font-medium text-white hover:cursor-pointer hover:bg-green-700">Lihat Detail</button>
+            <Link href={`/Kos/Detail/${kos.id}`} className="mt-4 block w-full rounded-xl bg-[#00885D] py-2.5 text-center text-sm font-medium text-white hover:cursor-pointer hover:bg-green-700">Lihat Detail</Link>
           </div>
         </div>
       ))}

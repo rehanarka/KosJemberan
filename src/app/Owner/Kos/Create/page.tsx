@@ -14,6 +14,7 @@ const initialForm = {
   alamat: "",
   kampus_terdekat: "",
   kecamatan: "",
+  kontak_pemilik: "",
   fasilitas: [] as string[],
 };
 
@@ -94,6 +95,11 @@ export default function OwnerCreateKosPage() {
       return;
     }
 
+    if (!form.kontak_pemilik){
+      setStatus("error");
+      setMessage("Nomor HP Pemilik tidak boleh kosong.");
+    }
+
     setIsLoading(true);
     setStatus("");
     setMessage("");
@@ -149,9 +155,9 @@ export default function OwnerCreateKosPage() {
                   <label className="text-sm font-medium text-slate-700">Kampus Terdekat</label>
                   <input value={form.kampus_terdekat} onChange={(e) => handleChange("kampus_terdekat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Universitas Jember" />
                 </div>
-                <div className="col-span-2">
-                  <label className="text-sm font-medium text-slate-700">Alamat</label>
-                  <input value={form.alamat} onChange={(e) => handleChange("alamat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Jalan Jawa No. 12, Sumbersari, Jember" />
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Nomor Handphone Pemilik</label>
+                  <input value={form.kontak_pemilik} onChange={(e) => handleChange("kontak_pemilik", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="628990507061" />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Kecamatan</label>
@@ -161,10 +167,13 @@ export default function OwnerCreateKosPage() {
                   <label className="text-sm font-medium text-slate-700">Foto Depan / Cover</label>
                   <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
                 </div>
-                <div className="col-span-2">
+                <div>
                   <label className="text-sm font-medium text-slate-700">Foto Detail Kamar</label>
                   <input type="file" accept="image/*" multiple onChange={(e) => setDetailImages(Array.from(e.target.files ?? []))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
-                  <p className="mt-2 text-xs text-slate-500">Upload beberapa foto kamar, kamar mandi, dapur, atau bagian dalam lainnya.</p>
+                </div>
+                <div className="col-span-2">
+                  <label className="text-sm font-medium text-slate-700">Alamat</label>
+                  <input value={form.alamat} onChange={(e) => handleChange("alamat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Jalan Jawa No. 12, Sumbersari, Jember" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-700">Fasilitas</label>
@@ -179,7 +188,7 @@ export default function OwnerCreateKosPage() {
                 </div>
               </div>
               <div className="mt-6 flex items-center gap-3">
-                <button type="submit" disabled={isLoading} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={isLoading} className="rounded-xl hover:cursor-pointer bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isLoading ? "Menyimpan..." : "Simpan Kos"}
                 </button>
                 <button type="button" onClick={() => resetForm()} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
@@ -188,7 +197,7 @@ export default function OwnerCreateKosPage() {
               </div>
               {message && <p className={`mt-4 rounded-xl px-4 py-3 text-sm ${status === "success" ? "bg-emerald-50 text-[#00885D]" : "bg-red-50 text-red-600"}`}>{message}</p>}
             </form>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm overflow-y-auto max-h-[calc(100vh-140px)]">
               <h2 className="text-lg font-semibold text-slate-900">Preview Singkat</h2>
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
                 <div className="flex h-64 items-center justify-center bg-slate-100 text-sm text-slate-400">

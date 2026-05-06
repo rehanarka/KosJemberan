@@ -5,6 +5,7 @@ import HeaderInner from "@/components/headerInner";
 import Footer from "@/components/footer";
 import CheckBox from "@/utils/checkBox";
 import Slider from "@mui/material/Slider";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 function formatHarga(value: number) {
@@ -29,6 +30,7 @@ export default function Tasdda() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [kosList, setKosList] = useState<KosItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const normalizedSearch = normalizeSearch(searchValue);
 
@@ -52,6 +54,7 @@ export default function Tasdda() {
     const loadKos = async () => {
       const { data } = await GetKos();
       setKosList(data);
+      setIsLoading(false);
     };
     loadKos();
   }, []);
@@ -108,25 +111,42 @@ export default function Tasdda() {
           </div>
           <div className="mt-4 max-w-lg">
           </div>
-          <div className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-5">
-            {paginatedKos.map((kos) => (
-              <div key={kos.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-                    <span className="text-xs text-slate-400">Kos bulanan</span>
+          {isLoading ? (
+            <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <div key={item} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="h-44 w-full animate-pulse bg-slate-100"></div>
+                  <div className="space-y-3 p-4">
+                    <div className="h-5 w-20 animate-pulse rounded-full bg-slate-100"></div>
+                    <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-100"></div>
+                    <div className="h-4 w-24 animate-pulse rounded-lg bg-slate-100"></div>
+                    <div className="h-4 w-full animate-pulse rounded-lg bg-slate-100"></div>
+                    <div className="h-5 w-28 animate-pulse rounded-lg bg-slate-100"></div>
                   </div>
-                  <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
-                  <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
-                  <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
-                  <p className="mt-2 text-sm text-slate-600">Kamar nyaman, akses mudah, dan cocok untuk mahasiswa.</p>
-                  <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
                 </div>
-              </div>
-            ))}
-          </div>
-          {filteredKos.length === 0 && (
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
+              {paginatedKos.map((kos) => (
+                <Link key={kos.id} href={`/Kos/Detail/${kos.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md hover:cursor-pointer">
+                  <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
+                      <span className="text-xs text-slate-400">Kos bulanan</span>
+                    </div>
+                    <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
+                    <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
+                    <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
+                    <p className="mt-2 text-sm text-slate-600">Kamar nyaman, akses mudah, dan cocok untuk mahasiswa.</p>
+                    <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+          {!isLoading && filteredKos.length === 0 && (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">
               Belum ada kos yang cocok dengan filter kamu.
             </div>
