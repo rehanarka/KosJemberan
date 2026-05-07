@@ -13,7 +13,6 @@ import Footer from "@/components/footer";
 import {motion} from "motion/react"
 
 export default function Home() {
-  const filterButtons = ["UNEJ", "Polije", "Unmuh", "UIN Khas", "Patrang"];
   const alasanCards = [
     { id: "1", title: "Menjangkau lebih banyak area di Jember", description: "Pilihan kos tidak berhenti di satu kawasan saja. Kamu bisa melihat opsi dari beberapa area di Jember lalu menyesuaikannya dengan kampus, aktivitas, dan budget." },
     { id: "2", title: "Informasi kos lebih ringkas", description: "Harga, jarak kampus, fasilitas, dan area kos ditampilkan lebih cepat terbaca supaya kamu tidak capek buka banyak halaman hanya untuk membandingkan." },
@@ -41,28 +40,28 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50">
       <Header />
-      <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-16 text-center sm:py-20 mt-10">
+      <section className="mx-auto mt-6 flex w-full max-w-6xl flex-col items-center px-4 py-16 text-center sm:mt-8 sm:py-20 md:mt-10">
         <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-[#00885D]">
           Platform pencarian kos area Jember
         </span>
         <SplitText text="Cari kosan di Jember tanpa ribet." className="mt-6 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl" splitType="lines" />
-        <TextType text={["Temukan kos idaman sesuai dengan keinginan anda."]} typingSpeed={30} pauseDuration={1500} showCursor cursorCharacter="|" loop={false} className="text-gray-400 mb-4"/>
-        <InputanUi value={searchValue} onValueChange={setSearchValue} />
+        <TextType text={["Temukan kos idaman sesuai dengan keinginan anda."]} typingSpeed={30} pauseDuration={1500} showCursor cursorCharacter="|" loop={false} className="mb-4 text-sm text-gray-400 sm:text-base"/>
+        <InputanUi value={searchValue} onValueChange={setSearchValue} className="max-w-2xl px-0" />
       </section>       
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16">
+      <section className="mx-auto w-full max-w-6xl px-4 pb-14 sm:pb-16">
         <div className="rounded-3xl bg-white px-5 py-6 shadow-sm sm:px-6 sm:py-7">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">Kos Terbaru</h1>
               <p className="mt-1 text-sm text-slate-600">Pilihan kos yang sedang banyak dicari di daerah Jember.</p>
             </div>
-            <Link href={searchValue.trim() ? `/listKos?search=${encodeURIComponent(searchValue)}` : "/listKos"} className="text-[#00885D] text-sm border-b pb-1 border-[#00885D]">Lihat Semua Kos</Link>
+            <Link href={searchValue.trim() ? `/listKos?search=${encodeURIComponent(searchValue)}` : "/listKos"} className="w-fit border-b border-[#00885D] pb-1 text-sm text-[#00885D]">Lihat Semua Kos</Link>
           </div>
           {isLoading ? (
-            <div className="mt-6 flex gap-6 overflow-x-auto pb-2">
+            <div className="mt-6 flex gap-4 overflow-x-auto pb-2 sm:gap-6">
               {[1, 2, 3].map((item) => (
-                <div key={item} className="w-71.25 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div key={item} className="w-[16.25rem] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[17.8125rem]">
                   <div className="h-44 w-full animate-pulse bg-slate-100"></div>
                   <div className="space-y-3 p-4">
                     <div className="h-5 w-20 animate-pulse rounded-full bg-slate-100"></div>
@@ -81,7 +80,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white py-18">
+      <section className="bg-white py-14 sm:py-18">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <motion.div initial={{opacity:0, x:-30}} whileInView={{opacity:1, x:0}} transition={{duration:0.7}}>
@@ -116,21 +115,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 mt-8">
+      <section className="mx-auto mt-8 w-full max-w-6xl px-4">
         <div className="mb-8 text-center">
-          <h1 className="text-xl font-semibold text-slate-900 md:text-2xl">Informasi Area Populer Mahasiswa</h1>
-          <p className="mt-2 text-sm text-slate-600">Beberapa area yang sering jadi pilihan mahasiswa saat mencari kos di Jember.</p>
+          <h1 className="text-xl font-semibold text-slate-900 md:text-2xl">Informasi Area Populer di Jember</h1>
+          <p className="mt-2 text-sm text-slate-600">Beberapa area yang sering jadi titik awal pencarian kos di Jember.</p>
         </div>
         <PlaceCards />
       </section>
 
-      <section className="py-18">
+      <section className="py-14 sm:py-18">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 lg:grid-cols-[1.1fr_0.9fr]">
           <motion.div initial={{opacity:0, x:-24}} whileInView={{opacity:1, x:0}} transition={{duration:0.6}} viewport={{once:true, amount:0.2}} className="rounded-3xl bg-[#0f172a] px-6 py-7 text-white shadow-sm">
             <span className="text-sm font-medium text-emerald-300">Ingin kosmu diposting di sini?</span>
             <h2 className="mt-3 text-2xl font-semibold md:text-3xl">Bantu calon penyewa menemukan kosmu dengan tampilan yang lebih rapi dan mudah dipahami.</h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Kalau kamu punya kos di area Jember, tampilkan informasi yang jelas sejak awal. Foto depan, detail kamar, harga, fasilitas, dan area kampus terdekat bisa jadi alasan calon penyewa lebih cepat menghubungi.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a href="/Auth/Login" className="rounded-xl bg-[#00885D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700">Masuk ke Dashboard</a>
               <a href="/listKos" className="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/8">Lihat Contoh Listing</a>
             </div>

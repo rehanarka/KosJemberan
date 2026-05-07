@@ -31,16 +31,16 @@ export default function KosCards({ activeFilter, searchValue = "", kosList = [] 
   });
   
   return (
-    <div className="mt-6 flex w-full gap-6 overflow-x-auto pb-2">
+    <div className="mt-6 flex w-full gap-4 overflow-x-auto pb-2 sm:gap-6">
       {filteredKos.map((kos) => (
-        <div key={kos.id} className="w-71.25 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div key={kos.id} className="w-[16.25rem] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:w-[17.8125rem]">
           <img src={kos.image || "https://placehold.co/400x300?text=KosJemberan"} alt={kos.nama_kos} className="h-44 w-full object-cover" />
           <div className="p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
               <span className="text-xs text-slate-400">Kos bulanan</span>
             </div>
-            <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
+            <h2 className="mt-3 text-base font-semibold leading-6 text-slate-900 sm:text-lg">{kos.nama_kos}</h2>
             <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
             <p className="mt-2 text-sm text-slate-600">{kos.fasilitas.length > 0 ? kos.fasilitas.slice(0, 3).join(", ") : "Kamar nyaman, akses mudah, dan cocok untuk mahasiswa."}</p>
             <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>

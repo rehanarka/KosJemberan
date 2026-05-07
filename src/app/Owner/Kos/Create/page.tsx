@@ -4,7 +4,7 @@ import { TambahKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { useMemo, useState } from "react";
 
-const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon"];
+const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon Pribadi", "Kamar Mandi Luar", "AC", "Kipas Angin", "TV", "Mesin Cuci"];
 
 const initialForm = {
   nama_kos: "",
@@ -121,16 +121,16 @@ export default function OwnerCreateKosPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="flex gap-6">
+      <section className="flex flex-col gap-6 px-4 py-6 lg:flex-row lg:px-6">
         <OwnerSidebar />
-        <div className="flex-1 space-y-6 mt-2">
+        <div className="mt-2 flex-1 space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h1 className="text-2xl font-semibold text-slate-900">Tambah Kos</h1>
             <p className="mt-2 text-sm text-slate-500">Isi data kos sesuai kolom yang dipakai di database dan halaman pencarian.</p>
           </div>
-          <div className="grid grid-cols-[1.2fr_0.8fr] gap-5">
-            <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm overflow-y-auto max-h-[calc(100vh-140px)]">
-              <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+            <form onSubmit={handleSubmit} className="max-h-[calc(100vh-140px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-700">Nama Kos</label>
                   <input value={form.nama_kos} onChange={(e) => handleChange("nama_kos", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Contoh: Kos Putra Arvin" />
@@ -177,7 +177,7 @@ export default function OwnerCreateKosPage() {
                 </div>
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-700">Fasilitas</label>
-                  <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4">
+                  <div className="mt-3 grid gap-3 rounded-xl border text-xs border-slate-200 p-4 grid-cols-2 sm:grid-cols-3">
                     {fasilitasOptions.map((item) => (
                       <label key={item} className="flex items-center gap-2 text-sm text-slate-700">
                         <input type="checkbox" checked={form.fasilitas.includes(item)} onChange={() => handleFasilitasChange(item)} className="h-4 w-4 accent-[#00885D]" />
@@ -187,7 +187,7 @@ export default function OwnerCreateKosPage() {
                   </div>
                 </div>
               </div>
-              <div className="mt-6 flex items-center gap-3">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button type="submit" disabled={isLoading} className="rounded-xl hover:cursor-pointer bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isLoading ? "Menyimpan..." : "Simpan Kos"}
                 </button>
@@ -197,7 +197,7 @@ export default function OwnerCreateKosPage() {
               </div>
               {message && <p className={`mt-4 rounded-xl px-4 py-3 text-sm ${status === "success" ? "bg-emerald-50 text-[#00885D]" : "bg-red-50 text-red-600"}`}>{message}</p>}
             </form>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm overflow-y-auto max-h-[calc(100vh-140px)]">
+            <div className="max-h-[calc(100vh-140px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-lg font-semibold text-slate-900">Preview Singkat</h2>
               <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
                 <div className="flex h-64 items-center justify-center bg-slate-100 text-sm text-slate-400">
@@ -214,7 +214,7 @@ export default function OwnerCreateKosPage() {
               </div>
               <div className="mt-4">
                 <h3 className="text-sm font-medium text-slate-700">Preview Foto Detail</h3>
-                <div className="mt-3 grid grid-cols-3 gap-3">
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {detailPreviewUrls.map((preview, index) => (
                     <div key={preview} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                       <img src={preview} alt={`Preview detail ${index + 1}`} className="h-24 w-full object-cover" />

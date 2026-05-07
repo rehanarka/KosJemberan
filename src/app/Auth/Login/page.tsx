@@ -75,10 +75,10 @@ export default function LoginPage() {
     };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <motion.div initial={{opacity:0, y:10}} animate={{ y:0, opacity:1 }} transition={{duration:0.5}}   className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm border border-slate-100">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <motion.div initial={{opacity:0, y:10}} animate={{ y:0, opacity:1 }} transition={{duration:0.5}} className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
         <div className="text-center">
-          <h1 className="text-3xl font-black tracking-wider text-[#00885D]">
+          <h1 className="text-2xl font-black tracking-wider text-[#00885D] sm:text-3xl">
             KosJemberan
           </h1>
           <p className="mt-2 text-sm text-slate-500">

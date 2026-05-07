@@ -45,8 +45,8 @@ export default function KosDetailPage() {
   return (
     <main className="min-h-screen bg-slate-50">
       <HeaderInner />
-      <section className="mx-auto w-full max-w-6xl px-4 py-28">
-        <div className="mb-6 flex items-center gap-2 text-sm text-slate-500">
+      <section className="mx-auto w-full max-w-6xl px-4 py-26">
+        <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-500">
           <Link href="/" className="hover:text-[#00885D]">Beranda</Link>
           <span>/</span>
           <Link href="/listKos" className="hover:text-[#00885D]">List Kos</Link>
@@ -57,7 +57,7 @@ export default function KosDetailPage() {
         {isLoading ? (
           <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="h-[34rem] w-full animate-pulse bg-slate-100"></div>
+              <div className="h-72 w-full animate-pulse bg-slate-100 sm:h-[34rem]"></div>
               <div className="flex gap-3 p-4">
                 {[1, 2, 3].map((item) => <div key={item} className="h-20 w-24 animate-pulse rounded-xl bg-slate-100"></div>)}
               </div>
@@ -87,12 +87,12 @@ export default function KosDetailPage() {
 
         {!isLoading && kos && similarKos.length > 0 && (
           <section className="mt-12">
-            <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-2xl font-semibold text-slate-900">Kos Serupa</h2>
                 <p className="mt-2 text-sm text-slate-500">Beberapa pilihan lain yang mungkin masih cocok dengan area atau tipe kos yang sedang kamu lihat.</p>
               </div>
-              <Link href="/listKos" className="text-sm font-medium text-[#00885D]">Lihat Semua</Link>
+              <Link href="/listKos" className="w-fit text-sm font-medium text-[#00885D]">Lihat Semua</Link>
             </div>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {similarKos.map((item) => (

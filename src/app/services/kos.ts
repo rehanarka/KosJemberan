@@ -36,6 +36,13 @@ export type KosPhoto = {
   urutan?: number | null;
 };
 
+type UpdateKosOptions = {
+  coverAction: "keep" | "remove" | "replace";
+  coverFile?: File | null;
+  deletedPhotoIds?: string[];
+  newDetailImages?: File[];
+};
+
 const uploadKosImage = async (supabase: ReturnType<typeof createClient>, file: File, filePrefix: string) => {
   const fileExt = file.name.split(".").pop();
   const fileName = `${filePrefix}-${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
@@ -48,6 +55,23 @@ const uploadKosImage = async (supabase: ReturnType<typeof createClient>, file: F
 
   const { data: publicUrlData } = supabase.storage.from("gambarKos").getPublicUrl(filePath);
   return { publicUrl: publicUrlData.publicUrl, error: null };
+};
+
+const extractStoragePath = (publicUrl: string) => {
+  const marker = "/storage/v1/object/public/gambarKos/";
+  const index = publicUrl.indexOf(marker);
+  if (index === -1) return null;
+  return publicUrl.slice(index + marker.length);
+};
+
+const deleteKosImage = async (supabase: ReturnType<typeof createClient>, publicUrl: string) => {
+  const filePath = extractStoragePath(publicUrl);
+  if (!filePath) {
+    return { error: null };
+  }
+
+  const { error } = await supabase.storage.from("gambarKos").remove([filePath]);
+  return { error };
 };
 
 const mapKosItem = (item: any): KosItem => ({
@@ -176,6 +200,156 @@ export async function TambahKos(kos: KosForm, imageFile: File | null, detailImag
     if (detailInsertError) {
       return { error: { ...detailInsertError, message: `Simpan foto detail gagal: ${detailInsertError.message}` } };
     }
+  }
+
+  return { error: null };
+}
+
+export async function UpdateKos(kosId: string, kos: KosForm, options: UpdateKosOptions) {
+  const supabase = createClient();
+  const { data: currentKos, error: currentKosError } = await supabase.from("kos").select("*").eq("id", kosId).maybeSingle();
+
+  if (currentKosError || !currentKos) {
+    return { error: currentKosError || { message: "Data kos tidak ditemukan." } };
+  }
+
+  let nextCoverUrl = currentKos.image_url ?? null;
+
+  if (options.coverAction === "remove" && currentKos.image_url) {
+    const { error: deleteCoverError } = await deleteKosImage(supabase, currentKos.image_url);
+    if (deleteCoverError) {
+      return { error: { ...deleteCoverError, message: `Hapus cover lama gagal: ${deleteCoverError.message}` } };
+    }
+    nextCoverUrl = null;
+  }
+
+  if (options.coverAction === "replace" && options.coverFile) {
+    if (currentKos.image_url) {
+      const { error: deleteCoverError } = await deleteKosImage(supabase, currentKos.image_url);
+      if (deleteCoverError) {
+        return { error: { ...deleteCoverError, message: `Hapus cover lama gagal: ${deleteCoverError.message}` } };
+      }
+    }
+
+    const { publicUrl, error: coverError } = await uploadKosImage(supabase, options.coverFile, `${kosId}-cover`);
+    if (coverError || !publicUrl) {
+      return { error: coverError || { message: "Upload cover baru gagal." } };
+    }
+    nextCoverUrl = publicUrl;
+  }
+
+  const { error: updateError } = await supabase.from("kos").update({
+    nama_kos: kos.nama_kos,
+    kategori_kos: kos.kategori_kos,
+    harga: kos.harga,
+    jarak_kampus: kos.jarak_kampus,
+    alamat: kos.alamat,
+    kampus_terdekat: kos.kampus_terdekat,
+    kecamatan: kos.kecamatan,
+    fasilitas: kos.fasilitas,
+    kontak_pemilik: `https://wa.me/${kos.kontak_pemilik}`,
+    image_url: nextCoverUrl,
+  }).eq("id", kosId);
+
+  if (updateError) {
+    return { error: { ...updateError, message: `Update data kos gagal: ${updateError.message}` } };
+  }
+
+  if (options.deletedPhotoIds && options.deletedPhotoIds.length > 0) {
+    const { data: deletedPhotos, error: photoLookupError } = await supabase.from("kos_foto").select("id, image_url").in("id", options.deletedPhotoIds);
+    if (photoLookupError) {
+      return { error: { ...photoLookupError, message: `Ambil foto yang akan dihapus gagal: ${photoLookupError.message}` } };
+    }
+
+    for (const photo of deletedPhotos ?? []) {
+      if (photo.image_url) {
+        const { error: deletePhotoImageError } = await deleteKosImage(supabase, photo.image_url);
+        if (deletePhotoImageError) {
+          return { error: { ...deletePhotoImageError, message: `Hapus file foto detail gagal: ${deletePhotoImageError.message}` } };
+        }
+      }
+    }
+
+    const { error: deletePhotoRowError } = await supabase.from("kos_foto").delete().in("id", options.deletedPhotoIds);
+    if (deletePhotoRowError) {
+      return { error: { ...deletePhotoRowError, message: `Hapus data foto detail gagal: ${deletePhotoRowError.message}` } };
+    }
+  }
+
+  const newDetailImages = options.newDetailImages ?? [];
+  if (newDetailImages.length > 0) {
+    const { data: latestPhotos, error: latestPhotoError } = await supabase.from("kos_foto").select("urutan").eq("kos_id", kosId).order("urutan", { ascending: false }).limit(1);
+    if (latestPhotoError) {
+      return { error: { ...latestPhotoError, message: `Ambil urutan foto detail gagal: ${latestPhotoError.message}` } };
+    }
+
+    let startOrder = (latestPhotos?.[0]?.urutan ?? 0) + 1;
+    const detailRows = [];
+
+    for (let index = 0; index < newDetailImages.length; index += 1) {
+      const detailImage = newDetailImages[index];
+      const { publicUrl, error: detailError } = await uploadKosImage(supabase, detailImage, `${kosId}-detail-${startOrder + index}`);
+
+      if (detailError || !publicUrl) {
+        return { error: detailError || { message: "Upload foto detail baru gagal." } };
+      }
+
+      detailRows.push({
+        kos_id: kosId,
+        image_url: publicUrl,
+        tipe_foto: "detail",
+        urutan: startOrder + index,
+      });
+    }
+
+    const { error: insertDetailError } = await supabase.from("kos_foto").insert(detailRows);
+    if (insertDetailError) {
+      return { error: { ...insertDetailError, message: `Simpan foto detail baru gagal: ${insertDetailError.message}` } };
+    }
+  }
+
+  return { error: null };
+}
+
+export async function DeleteKos(kosId: string) {
+  const supabase = createClient();
+  const [{ data: kosData, error: kosError }, { data: photoData, error: photoError }] = await Promise.all([
+    supabase.from("kos").select("image_url").eq("id", kosId).maybeSingle(),
+    supabase.from("kos_foto").select("id, image_url").eq("kos_id", kosId),
+  ]);
+
+  if (kosError) {
+    return { error: { ...kosError, message: `Ambil data kos gagal: ${kosError.message}` } };
+  }
+
+  if (photoError) {
+    return { error: { ...photoError, message: `Ambil foto detail kos gagal: ${photoError.message}` } };
+  }
+
+  for (const photo of photoData ?? []) {
+    if (photo.image_url) {
+      const { error: deletePhotoError } = await deleteKosImage(supabase, photo.image_url);
+      if (deletePhotoError) {
+        return { error: { ...deletePhotoError, message: `Hapus file foto detail gagal: ${deletePhotoError.message}` } };
+      }
+    }
+  }
+
+  if (kosData?.image_url) {
+    const { error: deleteCoverError } = await deleteKosImage(supabase, kosData.image_url);
+    if (deleteCoverError) {
+      return { error: { ...deleteCoverError, message: `Hapus file cover gagal: ${deleteCoverError.message}` } };
+    }
+  }
+
+  const { error: deletePhotoRowsError } = await supabase.from("kos_foto").delete().eq("kos_id", kosId);
+  if (deletePhotoRowsError) {
+    return { error: { ...deletePhotoRowsError, message: `Hapus baris foto detail gagal: ${deletePhotoRowsError.message}` } };
+  }
+
+  const { error: deleteKosError } = await supabase.from("kos").delete().eq("id", kosId);
+  if (deleteKosError) {
+    return { error: { ...deleteKosError, message: `Hapus data kos gagal: ${deleteKosError.message}` } };
   }
 
   return { error: null };

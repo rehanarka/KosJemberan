@@ -11,11 +11,11 @@ export default function Footer(){
             transition={{ duration: 0.5 }}
             className="mt-20 w-full border-t border-slate-200 bg-white"
         >
-            <div className="mx-auto grid grid-cols-2 max-w-6xl gap-10 px-6 py-10 lg:grid-cols-4">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
                 <div className="max-w-xs">
                     <h1 className="text-xl font-bold tracking-wide text-[#00885D]">KosJemberan</h1>
                     <p className="mt-3 text-sm leading-6 text-slate-600">
-                        Bantu mahasiswa menemukan kos yang dekat kampus, nyaman, dan sesuai budget.
+                        Bantu pencari kos menemukan tempat tinggal yang nyaman, jelas informasinya, dan mudah dibandingkan di area Jember.
                     </p>
                 </div>
                 <div>

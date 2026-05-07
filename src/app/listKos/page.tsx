@@ -71,7 +71,7 @@ export default function Tasdda() {
   return (
     <main className="min-h-screen bg-slate-50">
       <HeaderInner searchValue={searchValue} onSearchChange={setSearchValue} />
-      <section className="grid grid-cols-[280px_1fr] gap-6 px-4 py-28">
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-26 lg:grid-cols-[280px_1fr]">
         <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
           <p className="mt-1 text-sm text-slate-500">Pilih tipe kos yang kamu cari.</p>
@@ -92,12 +92,12 @@ export default function Tasdda() {
           </div>
         </section>
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-slate-900">Daftar Kos</h1>
               <p className="mt-1 text-sm text-slate-500">Menampilkan {filteredKos.length} kos mulai dari {formatHarga(minimumHarga)} per bulan.</p>
             </div>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm sm:justify-end">
               <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
                 Prev
               </button>
@@ -112,7 +112,7 @@ export default function Tasdda() {
           <div className="mt-4 max-w-lg">
           </div>
           {isLoading ? (
-            <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div key={item} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="h-44 w-full animate-pulse bg-slate-100"></div>
@@ -127,7 +127,7 @@ export default function Tasdda() {
               ))}
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 grid-cols-2 xl:grid-cols-3">
               {paginatedKos.map((kos) => (
                 <Link key={kos.id} href={`/Kos/Detail/${kos.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md hover:cursor-pointer">
                   <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
@@ -137,9 +137,8 @@ export default function Tasdda() {
                       <span className="text-xs text-slate-400">Kos bulanan</span>
                     </div>
                     <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
-                    <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
-                    <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
-                    <p className="mt-2 text-sm text-slate-600">Kamar nyaman, akses mudah, dan cocok untuk mahasiswa.</p>
+                    <p className="mt-1 text-sm text-slate-500 font-semibold">{kos.jarak_kampus}</p>
+                    <p className="mt-1 text-xs text-slate-500">{kos.alamat}</p>
                     <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
                   </div>
                 </Link>
