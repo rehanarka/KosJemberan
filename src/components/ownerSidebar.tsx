@@ -22,7 +22,7 @@ export default function OwnerSidebar() {
       router.push("/")
   }
   return (
-    <aside className="flex w-full h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-[260px]">
+    <aside className="flex h-full w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:fixed lg:left-0 lg:top-0 lg:bottom-0 lg:z-50 lg:w-[260px] lg:rounded-none lg:border-y-0 lg:border-l-0">
       <div>
         <div className="border-b border-slate-100 pb-4">
           <h1 className="text-xl font-black tracking-wide text-[#00885D]">Owner Panel</h1>

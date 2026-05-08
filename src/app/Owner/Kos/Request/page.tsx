@@ -7,7 +7,7 @@ const requests: { id: string; nama: string; kos: string; status: "Diterima" | "M
 export default function OwnerRequestPage() {
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="flex flex-col gap-6 px-4 py-6 lg:flex-row lg:px-6">
+      <section className="flex flex-col gap-6 px-4 py-6 lg:pl-[284px] lg:pr-6">
         <OwnerSidebar />
         <div className="flex-1 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-semibold text-slate-900">Request</h1>

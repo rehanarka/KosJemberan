@@ -69,10 +69,10 @@ export default function OwnerListKosPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="flex flex-col gap-6 px-4 py-6 lg:flex-row lg:px-6">
+    <main className="min-h-screen bg-slate-50 ">
+      <section className="flex flex-col gap-6 px-4 py-2 lg:pl-71 lg:pr-6">
         <OwnerSidebar />
-        <div className="mt-2 flex-1 space-y-6">
+        <div className=" flex-1 space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -89,7 +89,7 @@ export default function OwnerListKosPage() {
             {message && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-[#00885D]">{message}</p>}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm max-h-130 overflow-x-hidden overflow-y-auto">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-lg font-semibold text-slate-900">Semua Listing</h2>
               <p className="text-sm text-slate-500">Menampilkan {filteredKos.length} kos.</p>

@@ -170,7 +170,7 @@ export default function OwnerEditKosPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="flex flex-col gap-6 px-4 py-6 lg:flex-row lg:px-6">
+      <section className="flex flex-col gap-6 px-4 py-6 lg:pl-[284px] lg:pr-6">
         <OwnerSidebar />
         <div className="mt-2 flex-1 space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
