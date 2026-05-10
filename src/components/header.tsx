@@ -22,8 +22,7 @@ export default function Header(){
             <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:px-5">
                 <motion.h1 initial={{ x:-10, opacity:0 }} animate={{ x:0, opacity:1 }} transition={{duration:0.5}} className="text-sm font-black tracking-wider text-[#118b62] sm:text-base">KosJemberan</motion.h1>
                 <div className="hidden items-center gap-6 md:flex">
-                    <Link href="/" className={navClass("/")}>CariKos</Link>
-                    <Link href="/Tentang" className={navClass("/Tentang")}>Tentang</Link>
+                    <Link href="/" className={navClass("/")}>Beranda</Link>
                     <Link href="/listKos" className={navClass("/listKos")}>ListKos</Link>
                 </div>
                 <div className="hidden md:block">

@@ -71,7 +71,7 @@ export default function Tasdda() {
   return (
     <main className="min-h-screen bg-slate-50">
       <HeaderInner searchValue={searchValue} onSearchChange={setSearchValue} />
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-26 lg:grid-cols-[280px_1fr]">
+      <section className="mx-auto grid max-w-6xl mt-15 md:mt-0 gap-6 px-4 py-26 lg:grid-cols-[280px_1fr]">
         <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
           <p className="mt-1 text-sm text-slate-500">Pilih tipe kos yang kamu cari.</p>

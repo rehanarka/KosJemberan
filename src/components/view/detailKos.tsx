@@ -48,7 +48,10 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
 
       <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
+          <div className="flex justify-between">
+            <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
+            <input type="checkbox" name="Simpan" id="" />
+          </div>
           <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">{kos.nama_kos}</h1>
           <p className="mt-2 text-sm leading-7 text-slate-500">{kos.alamat}</p>
         </div>
@@ -78,12 +81,9 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
           <p className="text-sm text-slate-500">Area</p>
           <p className="mt-1 font-semibold text-slate-900">{kos.kecamatan}, Jember</p>
         </div>
-        <div className="rounded-2xl bg-[#0f172a] p-4 text-white">
-          <p className="text-sm text-slate-300">Kontak Pemilik</p>
-          <a href={kos.kontak_pemilik} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#00885D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto">
-            Hubungi Sekarang
+          <a href={kos.kontak_pemilik} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center rounded-xl bg-[#00885D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 sm:w-auto hover:-translate-y-1 hover:shadow-green-300  hover:shadow-lg duration-300">
+            Hubungi Pemilik
           </a>
-        </div>
       </div>
     </section>
   );
