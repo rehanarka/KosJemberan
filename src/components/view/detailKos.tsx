@@ -1,7 +1,10 @@
 "use client";
 
-import { KosItem, KosPhoto } from "@/app/services/kos";
-import { useMemo, useState } from "react";
+import { GetSaveKosStatus, KosItem, KosPhoto, ToggleSaveKos } from "@/app/services/kos";
+import ModalConfirm from "@/components/PopUp/Confirm&Batal";
+import { Heart } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 type DetailKosViewProps = {
@@ -11,6 +14,11 @@ type DetailKosViewProps = {
 
 export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isSaveLoading, setIsSaveLoading] = useState(false);
+  const [openLoginModal, setOpenLoginModal] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
 
   const gallery = useMemo(() => {
     const detailPhotos = photos.map((photo) => photo.image_url).filter(Boolean);
@@ -19,7 +27,45 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
 
   const activeImage = gallery[currentIndex] || "https://placehold.co/800x600?text=KosJemberan";
 
+  useEffect(() => {
+    const loadSaveStatus = async () => {
+      const { isSaved: nextSaved, requiresLogin, error } = await GetSaveKosStatus(kos.id);
+      if (requiresLogin || error) {
+        setIsSaved(false);
+        return;
+      }
+      setIsSaved(nextSaved);
+    };
+
+    loadSaveStatus();
+  }, [kos.id]);
+
+  const handleToggleSave = async () => {
+    setIsSaveLoading(true);
+    const { isSaved: nextSaved, requiresLogin, error } = await ToggleSaveKos(kos.id);
+
+    if (requiresLogin) {
+      setOpenLoginModal(true);
+      setIsSaveLoading(false);
+      return;
+    }
+
+    if (error) {
+      console.log(error.message);
+      setIsSaveLoading(false);
+      return;
+    }
+
+    setIsSaved(nextSaved);
+    setIsSaveLoading(false);
+  };
+
+  const handleGoToLogin = () => {
+    router.push(`/Auth/Login?redirect=${encodeURIComponent(pathname)}`);
+  };
+
   return (
+    <>
     <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="relative flex h-72 items-center justify-center bg-slate-100 sm:h-84 lg:h-[34rem]">
@@ -48,9 +94,11 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
 
       <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-            <input type="checkbox" name="Simpan" id="" />
+            <button type="button" disabled={isSaveLoading} onClick={handleToggleSave} className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${isSaved ? "border-rose-200 bg-rose-50 text-rose-500" : "border-slate-200 bg-white text-slate-400"} ${isSaveLoading ? "opacity-60" : "hover:-translate-y-0.5 hover:shadow-sm"}`}>
+              <Heart size={19} fill={isSaved ? "currentColor" : "none"} />
+            </button>
           </div>
           <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">{kos.nama_kos}</h1>
           <p className="mt-2 text-sm leading-7 text-slate-500">{kos.alamat}</p>
@@ -86,5 +134,7 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
           </a>
       </div>
     </section>
+    <ModalConfirm isOpen={openLoginModal} title="Login Dulu" message="Simpan kos hanya bisa dipakai kalau kamu sudah login. Mau lanjut ke halaman login?" confirmText="Login" cancelText="Batal" onClose={() => setOpenLoginModal(false)} onConfirm={handleGoToLogin} />
+    </>
   );
 }

@@ -12,7 +12,7 @@ export async function Register(email:string, password:string){
         options: {
             data: {
                 username,
-                role: "Owner",
+                role: "User",
             },
         },
     });

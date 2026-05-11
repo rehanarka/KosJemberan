@@ -36,6 +36,13 @@ export type KosPhoto = {
   urutan?: number | null;
 };
 
+export type SaveKosItem = {
+  id: string;
+  user_id: string;
+  kos_id: string;
+  created_at?: string | null;
+};
+
 type UpdateKosOptions = {
   coverAction: "keep" | "remove" | "replace";
   coverFile?: File | null;
@@ -353,4 +360,61 @@ export async function DeleteKos(kosId: string) {
   }
 
   return { error: null };
+}
+
+export async function GetSaveKosStatus(kosId: string) {
+  const supabase = createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError) {
+    return { isSaved: false, requiresLogin: true, error: userError };
+  }
+
+  if (!userData.user) {
+    return { isSaved: false, requiresLogin: true, error: null };
+  }
+
+  const { data, error } = await supabase.from("savekos").select("id").eq("user_id", userData.user.id).eq("kos_id", kosId).maybeSingle();
+  if (error) {
+    return { isSaved: false, requiresLogin: false, error };
+  }
+
+  return { isSaved: Boolean(data), requiresLogin: false, error: null };
+}
+
+export async function ToggleSaveKos(kosId: string) {
+  const supabase = createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError) {
+    return { isSaved: false, requiresLogin: true, error: userError };
+  }
+
+  if (!userData.user) {
+    return { isSaved: false, requiresLogin: true, error: null };
+  }
+
+  const { data: existingSave, error: existingError } = await supabase.from("savekos").select("id").eq("user_id", userData.user.id).eq("kos_id", kosId).maybeSingle();
+  if (existingError) {
+    return { isSaved: false, requiresLogin: false, error: existingError };
+  }
+
+  if (existingSave) {
+    const { error: deleteError } = await supabase.from("savekos").delete().eq("id", existingSave.id);
+    if (deleteError) {
+      return { isSaved: true, requiresLogin: false, error: deleteError };
+    }
+    return { isSaved: false, requiresLogin: false, error: null };
+  }
+
+  const { error: insertError } = await supabase.from("savekos").insert({
+    user_id: userData.user.id,
+    kos_id: kosId,
+  });
+
+  if (insertError) {
+    return { isSaved: false, requiresLogin: false, error: insertError };
+  }
+
+  return { isSaved: true, requiresLogin: false, error: null };
 }

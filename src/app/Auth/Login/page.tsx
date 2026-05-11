@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import {motion} from "motion/react"
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Login } from "@/app/services/auth";
 import { useEffect, useState } from "react";
 
@@ -14,14 +14,14 @@ export default function LoginPage() {
     const [password,setPassword] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
+    const searchParams = useSearchParams();
 
     useEffect(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("registered") === "1") {
+      if (searchParams.get("registered") === "1") {
         setStatus("success");
         setMessage("Akun berhasil dibuat. Silakan masuk.");
       }
-    }, []);
+    }, [searchParams]);
   
     const handleLogin = async (e: React.FormEvent) => {
       e.preventDefault();
@@ -66,6 +66,11 @@ export default function LoginPage() {
       setMessage("Login berhasil.");
       setIsLoading(false);
       setTimeout(() => {
+        const redirect = searchParams.get("redirect");
+        if (redirect) {
+          router.push(redirect);
+          return;
+        }
         if (role === "owner") {
           router.push("/Owner/Dashboard");
           return;
