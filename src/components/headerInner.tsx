@@ -6,7 +6,9 @@ import { AnimatePresence } from "motion/react";
 import { usePathname } from "next/navigation";
 import { InputanUi } from "./reactBits/placeholders";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/utils/supabase/client";
+import UserMenu from "./userMenu";
 
 type HeaderInnerProps = {
     searchValue?: string;
@@ -16,6 +18,8 @@ type HeaderInnerProps = {
 export default function Header({ searchValue, onSearchChange }: HeaderInnerProps){
     const pathName = usePathname()
     const [isOpen, setIsOpen] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [isAuthReady, setIsAuthReady] = useState(false);
     const showSearch = searchValue !== undefined || onSearchChange !== undefined;
     const active = (href: string) => pathName === href
     
@@ -23,6 +27,27 @@ export default function Header({ searchValue, onSearchChange }: HeaderInnerProps
     const activeClass = "text-[#118b62] border-[#118b62] hover:text-black hover:border-black"
     const inactiveclass = "text-black hover:text-[#118b62] hover:border-[#118b62]"
     const navClass = (href: string) => `${baseclass} ${active(href) ? activeClass : inactiveclass}`
+
+    useEffect(() => {
+        const supabase = createClient();
+
+        const loadUser = async () => {
+            const { data } = await supabase.auth.getUser();
+            setIsLoggedIn(Boolean(data.user));
+            setIsAuthReady(true);
+        };
+
+        loadUser();
+
+        const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+            setIsLoggedIn(Boolean(session?.user));
+            setIsAuthReady(true);
+        });
+
+        return () => {
+            authListener.subscription.unsubscribe();
+        };
+    }, []);
 
     return(
         <motion.header className="fixed top-0 z-60 w-full border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur-sm">
@@ -33,13 +58,12 @@ export default function Header({ searchValue, onSearchChange }: HeaderInnerProps
                         <div className="hidden items-center gap-6 md:flex">
                             <Link href="/" className={navClass("/")}>Beranda</Link>
                             <Link href="/listKos" className={navClass("/listKos")}>ListKos</Link>
+                            {isAuthReady && isLoggedIn && <Link href="/KosTersimpan" className={navClass("/KosTersimpan")}>KosTersimpan</Link>}
                         </div>
                     </div>
                     <motion.div initial={{ x:10, opacity:0 }} animate={{ x:0, opacity:1 }} transition={{duration:0.5}} className="hidden items-center gap-4 md:flex">
                         {showSearch && <InputanUi value={searchValue} onValueChange={onSearchChange} className="max-w-md px-0" />}
-                        <Link href="/Auth/Login">
-                            <button className="w-20 rounded-lg bg-[#00885D] px-4 py-2 text-white tracking-widest hover:cursor-pointer hover:bg-green-600">Login</button>
-                        </Link>
+                        <UserMenu />
                     </motion.div>
                     <button onClick={() => setIsOpen((prev) => !prev)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 md:hidden">
                         {isOpen ? <X size={20} /> : <Menu size={20} />}
@@ -52,11 +76,9 @@ export default function Header({ searchValue, onSearchChange }: HeaderInnerProps
                     <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-10 }} transition={{ duration:0.2 }} className="border-t border-slate-100 bg-white px-4 py-4 md:hidden">
                         <div className="flex flex-col gap-3">
                             <Link href="/" onClick={() => setIsOpen(false)} className={`${navClass("/")} w-fit`}>CariKos</Link>
-                            <Link href="/Tentang" onClick={() => setIsOpen(false)} className={`${navClass("/Tentang")} w-fit`}>Tentang</Link>
                             <Link href="/listKos" onClick={() => setIsOpen(false)} className={`${navClass("/listKos")} w-fit`}>ListKos</Link>
-                            <Link href="/Auth/Login" onClick={() => setIsOpen(false)} className="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-[#00885D] px-4 py-3 text-sm font-semibold text-white">
-                                Login
-                            </Link>
+                            {isAuthReady && isLoggedIn && <Link href="/KosTersimpan" onClick={() => setIsOpen(false)} className={`${navClass("/KosTersimpan")} w-fit`}>KosTersimpan</Link>}
+                            <UserMenu mobile onNavigate={() => setIsOpen(false)} />
                         </div>
                     </motion.div>
                 )}

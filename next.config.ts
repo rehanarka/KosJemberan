@@ -5,4 +5,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 };
 
+module.exports = {
+  allowedDevOrigins: ['frostbite-magnitude-unnerving.ngrok-free.dev'],
+}
 export default nextConfig;

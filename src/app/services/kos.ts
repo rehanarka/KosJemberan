@@ -43,6 +43,11 @@ export type SaveKosItem = {
   created_at?: string | null;
 };
 
+export type SavedKosCardItem = KosItem & {
+  save_id: string;
+  saved_at?: string | null;
+};
+
 type UpdateKosOptions = {
   coverAction: "keep" | "remove" | "replace";
   coverFile?: File | null;
@@ -417,4 +422,35 @@ export async function ToggleSaveKos(kosId: string) {
   }
 
   return { isSaved: true, requiresLogin: false, error: null };
+}
+
+export async function GetSavedKos() {
+  const supabase = createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError) {
+    return { data: [], requiresLogin: true, error: userError };
+  }
+
+  if (!userData.user) {
+    return { data: [], requiresLogin: true, error: null };
+  }
+
+  const { data, error } = await supabase.from("savekos").select("id, created_at, kos:kos_id (*)").eq("user_id", userData.user.id).order("created_at", { ascending: false });
+
+  if (error) {
+    return { data: [], requiresLogin: false, error };
+  }
+
+  return {
+    data: (data ?? [])
+      .filter((item: any) => item.kos)
+      .map((item: any) => ({
+        ...mapKosItem(item.kos),
+        save_id: String(item.id),
+        saved_at: item.created_at ?? null,
+      })) as SavedKosCardItem[],
+    requiresLogin: false,
+    error: null,
+  };
 }

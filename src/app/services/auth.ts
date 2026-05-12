@@ -25,7 +25,7 @@ export async function Register(email:string, password:string){
         const { error: profileError } = await supabase.from("profiles").upsert({
             id: result.data.user.id,
             username,
-            role: "Owner",
+            role: "User",
         }, { onConflict: "id" });
 
         if (profileError) {
@@ -36,41 +36,38 @@ export async function Register(email:string, password:string){
     return { error: null };
 }
 
-export async function Login(email:string, password:string) {
+export async function Login(email: string, password: string) {
     const supabase = createClient();
-    const result = await supabase.auth.signInWithPassword({ email, password });
+
+    const result = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
 
     if (result.error) {
         return { error: result.error, role: null };
     }
 
-    if (result.data.user) {
-        const fallbackRole = normalizeRole(result.data.user.user_metadata?.role);
-        const fallbackUsername = typeof result.data.user.user_metadata?.username === "string" ? result.data.user.user_metadata.username : getUsernameFromEmail(email);
-        const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", result.data.user.id).maybeSingle();
+    const user = result.data.user;
 
-        if (profileError) {
-            return { error: profileError, role: null };
-        }
-
-        const normalizedRole = normalizeRole(profile?.role) ?? fallbackRole;
-
-        if (!profile && normalizedRole) {
-            const { error: upsertProfileError } = await supabase.from("profiles").upsert({
-                id: result.data.user.id,
-                username: fallbackUsername,
-                role: normalizedRole === "owner" ? "Owner" : normalizedRole,
-            }, { onConflict: "id" });
-
-            if (upsertProfileError) {
-                return { error: upsertProfileError, role: null };
-            }
-        }
-
-        return { error: null, role: normalizedRole };
+    if (!user) {
+        return { error: null, role: null };
     }
 
-    return { error: null, role: null };
+    const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError) {
+        return { error: profileError, role: null };
+    }
+
+    return {
+        error: null,
+        role: normalizeRole(profile.role)
+    };
 }
 
 export async function logout() {
