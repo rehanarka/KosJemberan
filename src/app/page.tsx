@@ -13,6 +13,7 @@ import Footer from "@/components/footer";
 import {motion} from "motion/react"
 
 export default function Home() {
+  const adminWhatsapp = "628990507061";
   const alasanCards = [
     { id: "1", title: "Menjangkau lebih banyak area di Jember", description: "Pilihan kos tidak berhenti di satu kawasan saja. Kamu bisa melihat opsi dari beberapa area di Jember lalu menyesuaikannya dengan kampus, aktivitas, dan budget." },
     { id: "2", title: "Informasi kos lebih ringkas", description: "Harga, jarak kampus, fasilitas, dan area kos ditampilkan lebih cepat terbaca supaya kamu tidak capek buka banyak halaman hanya untuk membandingkan." },
@@ -128,9 +129,9 @@ export default function Home() {
           <motion.div initial={{opacity:0, x:-24}} whileInView={{opacity:1, x:0}} transition={{duration:0.6}} viewport={{once:true, amount:0.2}} className="rounded-3xl bg-[#0f172a] px-6 py-7 text-white shadow-sm">
             <span className="text-sm font-medium text-emerald-300">Ingin kosmu diposting di sini?</span>
             <h2 className="mt-3 text-2xl font-semibold md:text-3xl">Bantu calon penyewa menemukan kosmu dengan tampilan yang lebih rapi dan mudah dipahami.</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Kalau kamu punya kos di area Jember, tampilkan informasi yang jelas sejak awal. Foto depan, detail kamar, harga, fasilitas, dan area kampus terdekat bisa jadi alasan calon penyewa lebih cepat menghubungi.</p>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">Kalau kamu punya kos di area Jember, tampilkan informasi yang jelas sejak awal. Foto depan, detail kamar, harga, fasilitas, dan area kampus terdekat bisa jadi alasan calon penyewa lebih cepat menghubungi.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href="/Auth/Login" className="rounded-xl bg-[#00885D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700">Masuk ke Dashboard</a>
+              <a href={`https://wa.me/6289672921741?text=${encodeURIComponent("Halo admin, saya ingin kos saya diposting di KosJemberan.")}`} target="_blank" rel="noreferrer" className="rounded-xl bg-[#00885D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700">Hubungi Admin</a>
               <a href="/listKos" className="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/8">Lihat Contoh Listing</a>
             </div>
           </motion.div>
@@ -144,9 +145,6 @@ export default function Home() {
                 </motion.div>
               ))}
             </div>
-            <motion.div initial={{opacity:0, y:16}} whileInView={{opacity:1, y:0}} transition={{duration:0.45, delay:0.22}} viewport={{once:true, amount:0.2}} className="mt-6 rounded-2xl bg-slate-50 px-4 py-4">
-              <p className="text-sm leading-7 text-slate-600">Mulai dari listing sederhana dulu juga tidak masalah. Yang penting calon penyewa bisa melihat kosmu dengan informasi yang jelas, foto yang layak, dan kontak yang mudah dihubungi.</p>
-            </motion.div>
           </motion.div>
         </div>
       </section>

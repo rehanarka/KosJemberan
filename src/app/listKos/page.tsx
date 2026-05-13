@@ -25,9 +25,12 @@ function normalizeSearch(text: string) {
 }
 
 export default function Tasdda() {
-  const [minimumHarga, setMinimumHarga] = useState(300000);
+  const tipeKosOptions = ["Putra", "Putri", "Campur"];
+  const fasilitasOptions = ["AC", "Kamar Mandi Dalam", "Parkir Mobil", "Free Listrik"];
+  const [minimumHarga, setMinimumHarga] = useState(200000);
   const [searchValue, setSearchValue] = useState("");
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [kosList, setKosList] = useState<KosItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,13 +40,15 @@ export default function Tasdda() {
   const filteredKos = kosList.filter((kos) => {
     const matchesHarga = kos.harga >= minimumHarga;
     const matchesType = selectedTypes.length === 0 || selectedTypes.includes(kos.kategori_kos);
+    const matchesFacilities = selectedFacilities.length === 0 || selectedFacilities.every((facility) => kos.fasilitas.includes(facility));
     const searchableText = normalizeSearch([kos.nama_kos, kos.alamat, kos.kampus_terdekat, kos.kecamatan, kos.jarak_kampus].join(" "));
     const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
 
-    return matchesHarga && matchesType && matchesSearch;
+    return matchesHarga && matchesType && matchesFacilities && matchesSearch;
   });
 
   const handleTypeChange = (type: string) => {setSelectedTypes((prev) => prev.includes(type) ? prev.filter((item) => item !== type) : [...prev, type]);};
+  const handleFacilityChange = (facility: string) => {setSelectedFacilities((prev) => prev.includes(facility) ? prev.filter((item) => item !== facility) : [...prev, facility]);};
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -61,7 +66,7 @@ export default function Tasdda() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [minimumHarga, searchValue, selectedTypes]);
+  }, [minimumHarga, searchValue, selectedTypes, selectedFacilities]);
 
   const itemsPerPage = 6;
   const totalPages = Math.max(1, Math.ceil(filteredKos.length / itemsPerPage));
@@ -72,22 +77,32 @@ export default function Tasdda() {
     <main className="min-h-screen bg-slate-50">
       <HeaderInner searchValue={searchValue} onSearchChange={setSearchValue} />
       <section className="mx-auto grid max-w-6xl mt-15 md:mt-0 gap-6 px-4 py-26 lg:grid-cols-[280px_1fr]">
-        <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
-          <p className="mt-1 text-sm text-slate-500">Pilih tipe kos yang kamu cari.</p>
-          <div className="mt-4 border-t border-slate-100 pt-4 space-y-4">
-            <h2 className="mb-3 text-sm text-slate-700 font-semibold">Tipe Kos</h2>
-            <CheckBox selectedTypes={selectedTypes} onTypeChange={handleTypeChange} />
-            <div className="flex justify-between text-sm">
-                <h2 className="font-semibold">Harga Dari</h2>
+        <section className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-slate-50 p-4">
+            <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
+            <p className="mt-1 text-sm text-slate-500">Pilih tipe, fasilitas penting, dan harga sesuai kebutuhanmu.</p>
+          </div>
+          <div className="mt-4 space-y-4">
+            <div className="rounded-2xl border border-slate-200 p-4">
+              <h2 className="mb-3 text-sm font-semibold text-slate-700">Tipe Kos</h2>
+              <CheckBox options={tipeKosOptions} selectedItems={selectedTypes} onItemChange={handleTypeChange} />
+            </div>
+            <div className="rounded-2xl border border-slate-200 p-4">
+              <h2 className="mb-3 text-sm font-semibold text-slate-700">Fasilitas</h2>
+              <CheckBox options={fasilitasOptions} selectedItems={selectedFacilities} onItemChange={handleFacilityChange} />
+            </div>
+            <div className="rounded-2xl border border-slate-200 p-4">
+              <div className="flex justify-between text-sm">
+                <h2 className="font-semibold text-slate-700">Harga Dari</h2>
                 <p className="text-[#118b62]">/Bulan</p>
-            </div>
-            <div className="px-1">
-              <Slider value={minimumHarga} min={300000} max={1000000} step={50000} onChange={(_, value) => setMinimumHarga(value as number)} valueLabelDisplay="off" sx={{ color: "#00885D", px: 0, "& .MuiSlider-thumb": { width: 14, height: 14 }, "& .MuiSlider-rail": { opacity: 0.3 } }}/>
-            </div>
-            <div className="flex justify-between text-sm text-slate-600">
-              <span>Mulai {formatHarga(minimumHarga)}</span>
-              <span>Ke atas</span>
+              </div>
+              <div className="mt-4 px-1">
+                <Slider value={minimumHarga} min={200000} max={1000000} step={50000} onChange={(_, value) => setMinimumHarga(value as number)} valueLabelDisplay="off" sx={{ color: "#00885D", px: 0, "& .MuiSlider-thumb": { width: 14, height: 14 }, "& .MuiSlider-rail": { opacity: 0.3 } }}/>
+              </div>
+              <div className="mt-2 flex justify-between text-sm text-slate-600">
+                <span>Mulai {formatHarga(minimumHarga)}</span>
+                <span>Ke atas</span>
+              </div>
             </div>
           </div>
         </section>
@@ -95,16 +110,16 @@ export default function Tasdda() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-xl font-semibold text-slate-900">Daftar Kos</h1>
-              <p className="mt-1 text-sm text-slate-500">Menampilkan {filteredKos.length} kos mulai dari {formatHarga(minimumHarga)} per bulan.</p>
+              <p className="mt-1 text-sm text-slate-500">Menampilkan {filteredKos.length} kos mulai dari {formatHarga(minimumHarga)} per bulan{selectedFacilities.length > 0 ? ` dengan fasilitas ${selectedFacilities.join(", ")}` : ""}.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm sm:justify-end">
-              <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
                 Prev
               </button>
               <span className="rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
                 {currentPage} / {totalPages}
               </span>
-              <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
                 Next
               </button>
             </div>
@@ -112,7 +127,7 @@ export default function Tasdda() {
           <div className="mt-4 max-w-lg">
           </div>
           {isLoading ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div key={item} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="h-44 w-full animate-pulse bg-slate-100"></div>
@@ -127,7 +142,7 @@ export default function Tasdda() {
               ))}
             </div>
           ) : (
-            <div className="mt-6 grid gap-5 grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
               {paginatedKos.map((kos) => (
                 <Link key={kos.id} href={`/Kos/Detail/${kos.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md hover:cursor-pointer">
                   <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
@@ -143,11 +158,6 @@ export default function Tasdda() {
                   </div>
                 </Link>
               ))}
-            </div>
-          )}
-          {!isLoading && filteredKos.length === 0 && (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-slate-500">
-              Belum ada kos yang cocok dengan filter kamu.
             </div>
           )}
         </section>

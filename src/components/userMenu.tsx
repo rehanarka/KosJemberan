@@ -104,8 +104,9 @@ export default function UserMenu({ mobile = false, onNavigate }: UserMenuProps) 
           </div>
         </div>
         <div className="mt-3 flex flex-col gap-2">
+          <Link href="/Profil" onClick={onNavigate} className={`rounded-xl px-3 py-2 text-sm ${pathname === "/Profil" ? "bg-emerald-50 text-[#00885D]" : "text-slate-700 hover:bg-white"}`}>Profil</Link>
           <Link href="/KosTersimpan" onClick={onNavigate} className={`rounded-xl px-3 py-2 text-sm ${pathname === "/KosTersimpan" ? "bg-emerald-50 text-[#00885D]" : "text-slate-700 hover:bg-white"}`}>KosTersimpan</Link>
-          <button type="button" onClick={handleLogout} className="rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-white">Logout</button>
+          <button type="button" onClick={handleLogout} className="cursor-pointer rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-white">Logout</button>
         </div>
       </div>
     );
@@ -133,11 +134,15 @@ export default function UserMenu({ mobile = false, onNavigate }: UserMenuProps) 
               <User size={16} />
               <span>{user.role}</span>
             </div>
+            <Link href="/Profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50">
+              <User size={16} />
+              <span>Profil</span>
+            </Link>
             <Link href="/KosTersimpan" onClick={() => setIsOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50">
               <Heart size={16} />
               <span>KosTersimpan</span>
             </Link>
-            <button type="button" onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-red-600 transition hover:bg-red-50">
+            <button type="button" onClick={handleLogout} className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-red-600 transition hover:bg-red-50">
               <LogOut size={16} />
               <span>Logout</span>
             </button>

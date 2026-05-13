@@ -26,8 +26,11 @@ export default function OwnerDashboardPage() {
   }, []);
 
   const kosAktif = kosList.length;
-  const requestBaru = 0;
   const rataHarga = kosList.length > 0 ? Math.round(kosList.reduce((total, kos) => total + kos.harga, 0) / kosList.length) : 0;
+  const areaTerbanyak = kosList.length > 0 ? Object.entries(kosList.reduce((acc, kos) => {
+    acc[kos.kecamatan] = (acc[kos.kecamatan] ?? 0) + 1;
+    return acc;
+  }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "-" : "-";
 
   const handleDeleteKos = async () => {
     if (!selectedKos) return;
@@ -72,9 +75,9 @@ export default function OwnerDashboardPage() {
               <p className="mt-2 text-xs text-slate-400">Jumlah kos yang sudah terdaftar</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Permintaan Baru</p>
-              <h2 className="mt-2 text-3xl font-bold text-slate-900">{requestBaru}</h2>
-              <p className="mt-2 text-xs text-slate-400">Butuh tindak lanjut hari ini</p>
+              <p className="text-sm text-slate-500">Area Terbanyak</p>
+              <h2 className="mt-2 text-3xl font-bold text-slate-900">{areaTerbanyak}</h2>
+              <p className="mt-2 text-xs text-slate-400">Kecamatan dengan listing terbanyak</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-sm text-slate-500">Rata-rata Harga</p>
@@ -126,11 +129,8 @@ export default function OwnerDashboardPage() {
                 <Link href="/Owner/Kos/List" className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                   Lihat semua kos
                 </Link>
-                <Link href="/Owner/Kos/Request" className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-                  Cek request calon kos
-                </Link>
                 <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-[#00885D]">
-                  Pastikan data alamat, kampus terdekat, dan harga terisi lengkap sebelum kos dipublikasikan.
+                  Kalau ada pemilik kos baru yang ingin masuk, arahkan mereka untuk hubungi admin lewat WhatsApp agar datanya bisa dicek dulu.
                 </div>
               </div>
             </div>

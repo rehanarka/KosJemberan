@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
 };
 
 module.exports = {
-  allowedDevOrigins: ['frostbite-magnitude-unnerving.ngrok-free.dev'],
+  allowedDevOrigins: ['frostbite-magnitude-unnerving.ngrok-free.dev', '192.168.1.170'],
 }
+// next.config.js
 export default nextConfig;

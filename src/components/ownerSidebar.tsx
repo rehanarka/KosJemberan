@@ -32,10 +32,9 @@ export default function OwnerSidebar() {
           <Link href="/Owner/Dashboard" className={navClass("/Owner/Dashboard")}>Dashboard</Link>
           <Link href="/Owner/Kos/List" className={navClass("/Owner/Kos/List")}>List Kos</Link>
           <Link href="/Owner/Kos/Create" className={navClass("/Owner/Kos/Create")}>Tambah Kos</Link>
-          <Link href="/Owner/Kos/Request" className={navClass("/Owner/Kos/Request")}>Request</Link>
         </nav>
       </div>
-      <button onClick={() => setOpenModal(true)} className="mt-5 rounded-xl bg-[#f06868] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#f12020] lg:mt-0">
+      <button onClick={() => setOpenModal(true)} className="mt-5 cursor-pointer rounded-xl bg-[#f06868] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#f12020] lg:mt-0">
         Logout
       </button>
       <ModalConfirm isOpen={openModal} message="Apakah anda yakin ingin keluar?" confirmText="Yakin" cancelText="Batal" onClose={() => setOpenModal(false)} onConfirm={handleLogout}/>

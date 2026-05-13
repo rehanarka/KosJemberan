@@ -50,8 +50,6 @@ export default function KosTersimpanPage() {
             <p className="text-sm text-slate-500">Total {savedKos.length} kos tersimpan</p>
           </div>
 
-          {message && <div className="mt-5 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">{message}</div>}
-
           {isLoading ? (
             <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3].map((item) => (
