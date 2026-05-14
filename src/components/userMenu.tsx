@@ -15,7 +15,6 @@ type UserMenuProps = {
 type AuthUserState = {
   email: string;
   username: string;
-  role: string;
 };
 
 const getUserLabel = (user: any) => {
@@ -24,7 +23,6 @@ const getUserLabel = (user: any) => {
   return {
     email,
     username: username || email.split("@")[0] || "User",
-    role: typeof user?.user_metadata?.role === "string" ? user.user_metadata.role : "User",
   };
 };
 
@@ -130,10 +128,6 @@ export default function UserMenu({ mobile = false, onNavigate }: UserMenuProps) 
             </div>
           </div>
           <div className="p-2">
-            <div className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-600">
-              <User size={16} />
-              <span>{user.role}</span>
-            </div>
             <Link href="/Profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50">
               <User size={16} />
               <span>Profil</span>

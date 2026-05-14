@@ -4,6 +4,22 @@ const normalizeRole = (role: unknown) => typeof role === "string" ? role.trim().
 const getUsernameFromEmail = (email: string) => email.split("@")[0]?.trim() || "user";
 const getBrowserUrl = (path: string) => new URL(path, window.location.origin).toString();
 
+type ServiceError = {
+    message: string;
+};
+
+type CurrentProfile = {
+    id: string;
+    email: string;
+    username: string;
+};
+
+type CurrentProfileResult = {
+    data: CurrentProfile | null;
+    error: ServiceError | null;
+    requiresLogin: boolean;
+};
+
 export async function ensureProfile(user: { id: string; email?: string | null; user_metadata?: Record<string, any> }) {
     const supabase = createClient();
     const email = user.email ?? "";
@@ -138,4 +154,73 @@ export async function UpdatePassword(password: string) {
     const { error } = await supabase.auth.updateUser({ password });
 
     return { error };
+}
+
+export async function GetCurrentProfile(): Promise<CurrentProfileResult> {
+    const supabase = createClient();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError) {
+        return { data: null, error: userError, requiresLogin: true };
+    }
+
+    if (!userData.user) {
+        return { data: null, error: null, requiresLogin: true };
+    }
+
+    const { data: profileData, error: profileError } = await supabase.from("profiles").select("username").eq("id", userData.user.id).maybeSingle();
+
+    if (profileError) {
+        return { data: null, error: profileError, requiresLogin: false };
+    }
+
+    const metadataUsername = typeof userData.user.user_metadata?.username === "string" ? userData.user.user_metadata.username : "";
+    const username = typeof profileData?.username === "string" && profileData.username.trim() !== "" ? profileData.username : metadataUsername || getUsernameFromEmail(userData.user.email ?? "");
+
+    return {
+        data: {
+            id: userData.user.id,
+            email: userData.user.email ?? "",
+            username,
+        },
+        error: null,
+        requiresLogin: false,
+    };
+}
+
+export async function UpdateCurrentProfile(username: string) {
+    const supabase = createClient();
+    const trimmedUsername = username.trim();
+
+    if (!trimmedUsername) {
+        return { error: { message: "Username tidak boleh kosong." } as ServiceError };
+    }
+
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+        return { error: (userError || { message: "Sesi login tidak ditemukan." }) as ServiceError };
+    }
+
+    const { error: authError } = await supabase.auth.updateUser({
+        data: {
+            ...userData.user.user_metadata,
+            username: trimmedUsername,
+        },
+    });
+
+    if (authError) {
+        return { error: authError };
+    }
+
+    const { error: profileError } = await supabase.from("profiles").upsert({
+        id: userData.user.id,
+        username: trimmedUsername,
+    }, { onConflict: "id" });
+
+    if (profileError) {
+        return { error: profileError };
+    }
+
+    return { error: null };
 }
