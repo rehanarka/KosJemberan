@@ -66,6 +66,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={cn("font-sans", geist.variable)}>
       <body className="min-h-full flex flex-col">
+        <meta name="google-site-verification" content="cXNEo3sRb0zrexibYxoT8cndaLpcJXrp4HmiM8-_ptI" />
         {children}
       </body>
     </html>

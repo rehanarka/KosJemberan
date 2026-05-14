@@ -65,7 +65,7 @@ export default function Header({ searchValue, onSearchChange }: HeaderInnerProps
                         {showSearch && <InputanUi value={searchValue} onValueChange={onSearchChange} className="max-w-md px-0" />}
                         <UserMenu />
                     </motion.div>
-                    <button onClick={() => setIsOpen((prev) => !prev)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 md:hidden">
+                    <button type="button" aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"} aria-expanded={isOpen} onClick={() => setIsOpen((prev) => !prev)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 md:hidden">
                         {isOpen ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>

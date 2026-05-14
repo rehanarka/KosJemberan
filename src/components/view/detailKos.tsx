@@ -74,10 +74,10 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
           </AnimatePresence>
           {gallery.length > 1 && (
             <>
-              <button onClick={() => setCurrentIndex((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))} className="absolute left-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg font-semibold text-slate-700 shadow-sm sm:h-10 sm:w-10">
+              <button type="button" aria-label="Lihat foto sebelumnya" onClick={() => setCurrentIndex((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))} className="absolute left-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg font-semibold text-slate-700 shadow-sm sm:h-10 sm:w-10">
                 {"<"}
               </button>
-              <button onClick={() => setCurrentIndex((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))} className="absolute right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg font-semibold text-slate-700 shadow-sm sm:h-10 sm:w-10">
+              <button type="button" aria-label="Lihat foto berikutnya" onClick={() => setCurrentIndex((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))} className="absolute right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg font-semibold text-slate-700 shadow-sm sm:h-10 sm:w-10">
                 {">"}
               </button>
             </>
@@ -85,7 +85,7 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
         </div>
         <div className="flex gap-3 overflow-x-auto border-t border-slate-100 bg-white p-4">
           {gallery.map((image, index) => (
-            <button key={`${image}-${index}`} onClick={() => setCurrentIndex(index)} className={`shrink-0 overflow-hidden rounded-xl border ${currentIndex === index ? "border-[#00885D]" : "border-slate-200"}`}>
+            <button type="button" aria-label={`Lihat foto ${index + 1}`} key={`${image}-${index}`} onClick={() => setCurrentIndex(index)} className={`shrink-0 overflow-hidden rounded-xl border ${currentIndex === index ? "border-[#00885D]" : "border-slate-200"}`}>
               <img src={image} alt={`Foto ${index + 1}`} className="h-18 w-22 object-cover sm:h-20 sm:w-24" />
             </button>
           ))}
@@ -96,7 +96,7 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
         <div>
           <div className="flex items-center justify-between gap-3">
             <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-            <button type="button" disabled={isSaveLoading} onClick={handleToggleSave} className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${isSaved ? "border-rose-200 bg-rose-50 text-rose-500" : "border-slate-200 bg-white text-slate-400"} ${isSaveLoading ? "opacity-60" : "hover:-translate-y-0.5 hover:shadow-sm"}`}>
+            <button type="button" aria-label={isSaved ? "Hapus kos dari simpanan" : "Simpan kos"} disabled={isSaveLoading} onClick={handleToggleSave} className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition ${isSaved ? "border-rose-200 bg-rose-50 text-rose-500" : "border-slate-200 bg-white text-slate-400"} ${isSaveLoading ? "opacity-60" : "hover:-translate-y-0.5 hover:shadow-sm"}`}>
               <Heart size={19} fill={isSaved ? "currentColor" : "none"} />
             </button>
           </div>

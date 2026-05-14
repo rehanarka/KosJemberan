@@ -7,9 +7,10 @@ type InputanUiProps = {
   value?: string;
   onValueChange?: (value: string) => void;
   className?: string;
+  inputLabel?: string;
 };
 
-export function InputanUi({ value, onValueChange, className }: InputanUiProps) {
+export function InputanUi({ value, onValueChange, className, inputLabel = "Cari kos berdasarkan nama, jalan, kampus, atau kecamatan" }: InputanUiProps) {
   const placeholders = [
     "Jalan Jawa",
     "Patrang",
@@ -28,7 +29,7 @@ export function InputanUi({ value, onValueChange, className }: InputanUiProps) {
   };
   return (
     <div className={cn("flex w-full max-w-xl flex-col items-center px-4", className)}>
-      <PlaceholdersAndVanishInput value={value} placeholders={placeholders} onChange={handleChange} onSubmit={onSubmit}/>
+      <PlaceholdersAndVanishInput value={value} placeholders={placeholders} inputLabel={inputLabel} onChange={handleChange} onSubmit={onSubmit}/>
     </div>
   );
 }

@@ -7,11 +7,13 @@ import { cn } from "@/lib/utils";
 export function PlaceholdersAndVanishInput({
   value: controlledValue,
   placeholders,
+  inputLabel,
   onChange,
   onSubmit,
 }: {
   value?: string;
   placeholders: string[];
+  inputLabel: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }) {
@@ -191,6 +193,7 @@ export function PlaceholdersAndVanishInput({
       )}
       onSubmit={handleSubmit}
     >
+      <label htmlFor="search-kos-input" className="sr-only">{inputLabel}</label>
       <canvas
         className={cn(
           "absolute pointer-events-none  text-base transform scale-50 top-[20%] left-2 sm:left-8 origin-top-left filter invert dark:invert-0 pr-20",
@@ -199,6 +202,8 @@ export function PlaceholdersAndVanishInput({
         ref={canvasRef}
       />
       <input
+        id="search-kos-input"
+        aria-label={inputLabel}
         onChange={(e) => {
           if (!animating) {
             if (controlledValue === undefined) {
@@ -218,6 +223,7 @@ export function PlaceholdersAndVanishInput({
       />
 
       <button
+        aria-label="Cari kos"
         disabled={!value}
         type="submit"
         className="absolute right-2 top-1/2 z-50 -translate-y-1/2 h-8 w-8 rounded-full disabled:bg-gray-100 bg-green-600 dark:bg-zinc-900 dark:disabled:bg-zinc-800 transition duration-200 flex items-center justify-center"

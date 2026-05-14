@@ -88,7 +88,7 @@ export default function KosTersimpanPage() {
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-                      <button type="button" onClick={() => handleRemoveSavedKos(kos.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition hover:-translate-y-0.5 hover:shadow-sm">
+                      <button type="button" aria-label={`Hapus ${kos.nama_kos} dari simpanan`} onClick={() => handleRemoveSavedKos(kos.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-500 transition hover:-translate-y-0.5 hover:shadow-sm">
                         <Heart size={18} fill="currentColor" />
                       </button>
                     </div>

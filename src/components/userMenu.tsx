@@ -114,7 +114,7 @@ export default function UserMenu({ mobile = false, onNavigate }: UserMenuProps) 
 
   return (
     <div className="relative">
-      <button type="button" onClick={() => setIsOpen((prev) => !prev)} className="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 transition hover:border-emerald-200 hover:bg-emerald-50">
+      <button type="button" aria-label={isOpen ? "Tutup menu profil" : "Buka menu profil"} aria-expanded={isOpen} onClick={() => setIsOpen((prev) => !prev)} className="flex items-center gap-3 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 transition hover:border-emerald-200 hover:bg-emerald-50">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-[#00885D]">{initial}</div>
         <ChevronDown size={16} className="text-slate-500" />
       </button>
