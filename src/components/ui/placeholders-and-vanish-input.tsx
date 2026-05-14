@@ -224,10 +224,12 @@ export function PlaceholdersAndVanishInput({
 
       <button
         aria-label="Cari kos"
+        title="Cari kos"
         disabled={!value}
         type="submit"
         className="absolute right-2 top-1/2 z-50 -translate-y-1/2 h-8 w-8 rounded-full disabled:bg-gray-100 bg-green-600 dark:bg-zinc-900 dark:disabled:bg-zinc-800 transition duration-200 flex items-center justify-center"
       >
+        <span className="sr-only">Cari kos</span>
         <motion.svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"

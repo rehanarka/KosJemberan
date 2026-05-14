@@ -51,9 +51,12 @@ export const metadata: Metadata = {
     google: "cXNEo3sRb0zrexibYxoT8cndaLpcJXrp4HmiM8-_ptI",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
     shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
+    apple: "/apple-icon.png",
   },
 };
 
