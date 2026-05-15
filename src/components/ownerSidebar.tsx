@@ -26,12 +26,14 @@ export default function OwnerSidebar() {
       <div>
         <div className="border-b border-slate-100 pb-4">
           <h1 className="text-xl font-black tracking-wide text-[#00885D]">Owner Panel</h1>
-          <p className="mt-1 text-sm text-slate-500">Kelola data kos dan permintaan masuk.</p>
+          <p className="mt-1 text-sm text-slate-500">Kelola listing kos dan pembayaran tayang dari pemilik.</p>
         </div>
         <nav className="mt-5 flex flex-wrap gap-2 lg:block lg:space-y-2">
           <Link href="/Owner/Dashboard" className={navClass("/Owner/Dashboard")}>Dashboard</Link>
           <Link href="/Owner/Kos/List" className={navClass("/Owner/Kos/List")}>List Kos</Link>
           <Link href="/Owner/Kos/Create" className={navClass("/Owner/Kos/Create")}>Tambah Kos</Link>
+          <Link href="/Owner/Laporan" className={navClass("/Owner/Laporan")}>Laporan</Link>
+          
         </nav>
       </div>
       <button onClick={() => setOpenModal(true)} className="mt-5 cursor-pointer rounded-xl bg-[#f06868] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#f12020] lg:mt-0">

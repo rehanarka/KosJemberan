@@ -25,9 +25,10 @@ export default function OwnerDashboardPage() {
     loadOwnerKos();
   }, []);
 
-  const kosAktif = kosList.length;
-  const rataHarga = kosList.length > 0 ? Math.round(kosList.reduce((total, kos) => total + kos.harga, 0) / kosList.length) : 0;
-  const areaTerbanyak = kosList.length > 0 ? Object.entries(kosList.reduce((acc, kos) => {
+  const kosAktifList = kosList.filter((kos) => kos.status_listing !== "nonaktif");
+  const kosAktif = kosAktifList.length;
+  const rataHarga = kosAktifList.length > 0 ? Math.round(kosAktifList.reduce((total, kos) => total + kos.harga, 0) / kosAktifList.length) : 0;
+  const areaTerbanyak = kosAktifList.length > 0 ? Object.entries(kosAktifList.reduce((acc, kos) => {
     acc[kos.kecamatan] = (acc[kos.kecamatan] ?? 0) + 1;
     return acc;
   }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "-" : "-";
@@ -105,7 +106,7 @@ export default function OwnerDashboardPage() {
                   ))
                 ) : (
                   <>
-                    {kosList.slice(0, 3).map((kos) => (
+                    {kosAktifList.slice(0, 3).map((kos) => (
                       <div key={kos.id} className="flex flex-col gap-4 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center">
                         <img src={kos.image || "https://placehold.co/400x300?text=KosJemberan"} alt={kos.nama_kos} onError={(e) => { e.currentTarget.src = "https://placehold.co/400x300?text=KosJemberan"; }} className="h-20 w-28 shrink-0 rounded-lg bg-slate-100 object-cover" />
                         <div className="min-w-0 flex-1">
@@ -115,7 +116,7 @@ export default function OwnerDashboardPage() {
                         </div>
                       </div>
                     ))}
-                    {kosList.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada kos yang tersimpan untuk akun owner ini.</div>}
+                    {kosAktifList.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500 text-center">Belum ada kos aktif yang tersimpan untuk akun owner ini.</div>}
                   </>
                 )}
               </div>

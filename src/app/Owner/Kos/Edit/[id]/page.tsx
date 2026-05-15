@@ -1,6 +1,6 @@
 "use client";
 
-import { GetKosById, GetKosPhotos, KosForm, KosItem, KosPhoto, UpdateKos } from "@/app/services/kos";
+import { GetKosById, GetKosPembayaran, GetKosPhotos, KosForm, KosItem, KosPembayaranItem, KosPhoto, UpdateKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -16,6 +16,8 @@ const initialForm = {
   kampus_terdekat: "",
   kecamatan: "",
   kontak_pemilik: "",
+  tipe_pembayaran: "Bulanan" as const,
+  nominal_pembayaran: "",
   fasilitas: [] as string[],
 };
 
@@ -32,6 +34,7 @@ export default function OwnerEditKosPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [currentKos, setCurrentKos] = useState<KosItem | null>(null);
+  const [currentPembayaran, setCurrentPembayaran] = useState<KosPembayaranItem | null>(null);
   const [currentPhotos, setCurrentPhotos] = useState<KosPhoto[]>([]);
   const [deletedPhotoIds, setDeletedPhotoIds] = useState<string[]>([]);
   const [coverAction, setCoverAction] = useState<"keep" | "remove" | "replace">("keep");
@@ -47,8 +50,9 @@ export default function OwnerEditKosPage() {
     const loadKos = async () => {
       if (!params?.id) return;
 
-      const [{ data: kosData, error: kosError }, { data: photoData, error: photoError }] = await Promise.all([
-        GetKosById(params.id),
+      const [{ data: kosData, error: kosError }, { data: pembayaranData, error: pembayaranError }, { data: photoData, error: photoError }] = await Promise.all([
+        GetKosById(params.id, true),
+        GetKosPembayaran(params.id),
         GetKosPhotos(params.id),
       ]);
 
@@ -64,7 +68,13 @@ export default function OwnerEditKosPage() {
         setMessage(photoError.message || "Foto detail gagal dimuat.");
       }
 
+      if (pembayaranError) {
+        setStatus("error");
+        setMessage(pembayaranError.message || "Data biaya tayang gagal dimuat.");
+      }
+
       setCurrentKos(kosData);
+      setCurrentPembayaran(pembayaranData);
       setCurrentPhotos(photoData);
       setForm({
         nama_kos: kosData.nama_kos,
@@ -75,6 +85,8 @@ export default function OwnerEditKosPage() {
         kampus_terdekat: kosData.kampus_terdekat,
         kecamatan: kosData.kecamatan,
         kontak_pemilik: normalizeWhatsappNumber(kosData.kontak_pemilik || ""),
+        tipe_pembayaran: (pembayaranData?.tipe_pembayaran as typeof initialForm.tipe_pembayaran) || "Bulanan",
+        nominal_pembayaran: pembayaranData?.nominal_pembayaran ? String(pembayaranData.nominal_pembayaran) : "",
         fasilitas: kosData.fasilitas,
       });
       setIsLoading(false);
@@ -101,9 +113,9 @@ export default function OwnerEditKosPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik) {
+    if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || !form.nominal_pembayaran) {
       setStatus("error");
-      setMessage("Semua kolom utama wajib diisi.");
+      setMessage("Semua kolom utama termasuk biaya tayang wajib diisi.");
       return;
     }
 
@@ -120,6 +132,8 @@ export default function OwnerEditKosPage() {
       kampus_terdekat: form.kampus_terdekat,
       kecamatan: form.kecamatan,
       kontak_pemilik: form.kontak_pemilik,
+      tipe_pembayaran: form.tipe_pembayaran,
+      nominal_pembayaran: Number(form.nominal_pembayaran),
       fasilitas: form.fasilitas,
     };
 
@@ -144,13 +158,15 @@ export default function OwnerEditKosPage() {
     setCoverFile(null);
     setCoverAction("keep");
 
-    const [{ data: kosData }, { data: photoData }] = await Promise.all([
-      GetKosById(params.id),
+    const [{ data: kosData }, { data: pembayaranData }, { data: photoData }] = await Promise.all([
+      GetKosById(params.id, true),
+      GetKosPembayaran(params.id),
       GetKosPhotos(params.id),
     ]);
 
     if (kosData) {
       setCurrentKos(kosData);
+      setCurrentPembayaran(pembayaranData);
       setForm({
         nama_kos: kosData.nama_kos,
         kategori_kos: kosData.kategori_kos,
@@ -160,6 +176,8 @@ export default function OwnerEditKosPage() {
         kampus_terdekat: kosData.kampus_terdekat,
         kecamatan: kosData.kecamatan,
         kontak_pemilik: normalizeWhatsappNumber(kosData.kontak_pemilik || ""),
+        tipe_pembayaran: (pembayaranData?.tipe_pembayaran as typeof initialForm.tipe_pembayaran) || "Bulanan",
+        nominal_pembayaran: pembayaranData?.nominal_pembayaran ? String(pembayaranData.nominal_pembayaran) : "",
         fasilitas: kosData.fasilitas,
       });
     }
@@ -230,6 +248,20 @@ export default function OwnerEditKosPage() {
                     <label className="text-sm font-medium text-slate-700">Kecamatan</label>
                     <input value={form.kecamatan} onChange={(e) => handleChange("kecamatan", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
                   </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Tipe Tagihan Tayang</label>
+                    <select value={form.tipe_pembayaran} onChange={(e) => handleChange("tipe_pembayaran", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100">
+                      <option value="Bulanan">Bulanan</option>
+                      <option value="Tahunan">Tahunan</option>
+                      <option value="DP">DP</option>
+                      <option value="Lainnya">Lainnya</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Nominal Biaya Tayang</label>
+                    <input value={form.nominal_pembayaran} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
+                    <p className="mt-2 text-xs text-slate-500">Jatuh tempo pembayaran pemilik berikutnya akan dihitung ulang otomatis dari tipe tagihan saat perubahan disimpan.</p>
+                  </div>
                   <div className="col-span-2">
                     <label className="text-sm font-medium text-slate-700">Alamat</label>
                     <input value={form.alamat} onChange={(e) => handleChange("alamat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
@@ -253,8 +285,8 @@ export default function OwnerEditKosPage() {
                         <p className="mt-1 text-sm text-slate-500">Bisa tetap dipakai, diganti dengan cover baru, atau dihapus.</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => { setCoverAction("keep"); setCoverFile(null); }} className={`rounded-lg px-3 py-2 text-sm ${coverAction === "keep" ? "bg-emerald-50 text-[#00885D]" : "border border-slate-200 text-slate-600"}`}>Pakai yang sekarang</button>
-                        <button type="button" onClick={() => setCoverAction("remove")} className={`rounded-lg px-3 py-2 text-sm ${coverAction === "remove" ? "bg-red-50 text-red-600" : "border border-slate-200 text-slate-600"}`}>Hapus cover</button>
+                      <button type="button" onClick={() => { setCoverAction("keep"); setCoverFile(null); }} className={`rounded-lg px-3 py-2 text-sm hover:cursor-pointer ${coverAction === "keep" ? "bg-emerald-50 text-[#00885D]" : "border border-slate-200 text-slate-600"}`}>Pakai yang sekarang</button>
+                        <button type="button" onClick={() => setCoverAction("remove")} className={`rounded-lg px-3 py-2 text-sm hover:cursor-pointer ${coverAction === "remove" ? "bg-red-50 text-red-600" : "border border-slate-200 text-slate-600"}`}>Hapus cover</button>
                       </div>
                     </div>
                     <input type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0] ?? null; setCoverFile(file); setCoverAction(file ? "replace" : "keep"); }} className="mt-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
@@ -270,7 +302,7 @@ export default function OwnerEditKosPage() {
                           <div key={photo.id} className={`overflow-hidden rounded-xl border ${markedDelete ? "border-red-200 bg-red-50" : "border-slate-200 bg-white"}`}>
                             <img src={photo.image_url} alt="Foto detail kos" className={`h-32 w-full object-cover ${markedDelete ? "opacity-40" : ""}`} />
                             <div className="p-3">
-                              <button type="button" onClick={() => toggleDeletePhoto(photo.id)} className={`w-full rounded-lg px-3 py-2 text-sm font-medium ${markedDelete ? "bg-slate-900 text-white" : "border border-red-200 text-red-600"}`}>
+                              <button type="button" onClick={() => toggleDeletePhoto(photo.id)} className={`w-full rounded-lg px-3 py-2 text-sm font-medium hover:cursor-pointer ${markedDelete ? "bg-slate-900 text-white" : "border border-red-200 text-red-600"}`}>
                                 {markedDelete ? "Batalkan Hapus" : "Hapus Foto"}
                               </button>
                             </div>
@@ -287,10 +319,10 @@ export default function OwnerEditKosPage() {
                 </div>
 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <button type="submit" disabled={isSaving} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
+                  <button type="submit" disabled={isSaving} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:cursor-pointer hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                     {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
                   </button>
-                  <button type="button" onClick={() => router.push("/Owner/Dashboard")} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                  <button type="button" onClick={() => router.push("/Owner/Dashboard")} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:cursor-pointer hover:bg-slate-50">
                     Batal
                   </button>
                 </div>
@@ -310,7 +342,9 @@ export default function OwnerEditKosPage() {
                     <p className="mt-1 text-sm text-slate-500">{form.jarak_kampus || "Jarak kampus"}</p>
                     <p className="mt-1 text-sm text-slate-500">{form.alamat || "Alamat lengkap kos"}</p>
                     <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas belum dipilih"}</p>
+                    <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} • ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
                     <p className="mt-3 font-bold text-[#00885D]">{form.harga ? `Rp ${Number(form.harga).toLocaleString("id-ID")}/bulan` : "Harga belum diisi"}</p>
+                    {currentPembayaran?.tanggal_jatuh_tempo && <p className="mt-2 text-xs text-slate-500">Jatuh tempo saat ini: {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(currentPembayaran.tanggal_jatuh_tempo))}</p>}
                   </div>
                 </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { DeleteKos, GetOwnerKos, KosItem } from "@/app/services/kos";
+import { DeleteKos, GetOwnerKos, KosItem, RestoreKos } from "@/app/services/kos";
 import ModalConfirm from "@/components/PopUp/Confirm&Batal";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { InputanUi } from "@/components/reactBits/placeholders";
@@ -25,6 +25,7 @@ export default function OwnerListKosPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedKos, setSelectedKos] = useState<KosItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [restoringId, setRestoringId] = useState("");
 
   useEffect(() => {
     const loadKos = async () => {
@@ -62,10 +63,25 @@ export default function OwnerListKosPage() {
       return;
     }
 
-    setKosList((prev) => prev.filter((item) => item.id !== selectedKos.id));
-    setMessage(`Kos "${selectedKos.nama_kos}" berhasil dihapus.`);
+    setKosList((prev) => prev.map((item) => item.id === selectedKos.id ? { ...item, status_listing: "nonaktif" } : item));
+    setMessage(`Kos "${selectedKos.nama_kos}" berhasil dinonaktifkan.`);
     setSelectedKos(null);
     setIsDeleting(false);
+  };
+
+  const handleRestoreKos = async (kos: KosItem) => {
+    setRestoringId(kos.id);
+    const { error } = await RestoreKos(kos.id);
+
+    if (error) {
+      setMessage(error.message || "Pulihkan kos gagal.");
+      setRestoringId("");
+      return;
+    }
+
+    setKosList((prev) => prev.map((item) => item.id === kos.id ? { ...item, status_listing: "aktif" } : item));
+    setMessage(`Kos "${kos.nama_kos}" berhasil dipulihkan.`);
+    setRestoringId("");
   };
 
   return (
@@ -119,6 +135,7 @@ export default function OwnerListKosPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
                             <span className="text-xs text-slate-400">{kos.kecamatan}</span>
+                            <span className={`rounded-full px-3 py-1 text-xs font-medium ${kos.status_listing === "nonaktif" ? "bg-slate-100 text-slate-600" : "bg-emerald-50 text-[#00885D]"}`}>{kos.status_listing === "nonaktif" ? "Nonaktif" : "Aktif"}</span>
                           </div>
                           <h3 className="mt-3 text-lg font-semibold text-slate-900">{kos.nama_kos}</h3>
                           <p className="mt-1 text-sm text-slate-500">{kos.alamat}</p>
@@ -131,9 +148,15 @@ export default function OwnerListKosPage() {
                       <Link href={`/Owner/Kos/Edit/${kos.id}`} className="rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                         Edit
                       </Link>
-                      <button type="button" onClick={() => setSelectedKos(kos)} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
-                        Hapus
-                      </button>
+                      {kos.status_listing === "nonaktif" ? (
+                        <button type="button" onClick={() => handleRestoreKos(kos)} disabled={restoringId === kos.id} className="rounded-xl border border-emerald-200 px-4 py-2.5 text-sm font-medium text-[#00885D] transition hover:cursor-pointer hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60">
+                          {restoringId === kos.id ? "Memulihkan..." : "Pulihkan"}
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => setSelectedKos(kos)} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:cursor-pointer hover:bg-red-50">
+                          Nonaktifkan
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -144,7 +167,7 @@ export default function OwnerListKosPage() {
         </div>
       </section>
 
-      <ModalConfirm isOpen={Boolean(selectedKos)} title="Hapus Kos" message={selectedKos ? `Yakin ingin menghapus "${selectedKos.nama_kos}"? Cover, foto detail, dan data kos akan ikut terhapus.` : ""} confirmText={isDeleting ? "Menghapus..." : "Ya, hapus"} cancelText="Batal" onClose={() => !isDeleting && setSelectedKos(null)} onConfirm={handleDeleteKos} />
+      <ModalConfirm isOpen={Boolean(selectedKos)} title="Nonaktifkan Kos" message={selectedKos ? `Yakin ingin menonaktifkan "${selectedKos.nama_kos}"? Kos akan hilang dari halaman publik, tapi masih bisa dipulihkan dari list owner.` : ""} confirmText={isDeleting ? "Menyimpan..." : "Ya, nonaktifkan"} cancelText="Batal" onClose={() => !isDeleting && setSelectedKos(null)} onConfirm={handleDeleteKos} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 create table if not exists public.kos (
   id uuid primary key default gen_random_uuid(),
   pemilik_id uuid references public.profiles(id) on delete set null,
+  status_listing text not null default 'aktif' check (status_listing in ('aktif', 'nonaktif')),
   nama_kos text not null,
   kategori_kos text not null check (kategori_kos in ('Putra', 'Putri', 'Campur')),
   harga integer not null check (harga > 0),
@@ -14,6 +15,7 @@ create table if not exists public.kos (
 );
 
 create index if not exists kos_pemilik_id_idx on public.kos(pemilik_id);
+create index if not exists kos_status_listing_idx on public.kos(status_listing);
 create index if not exists kos_kategori_idx on public.kos(kategori_kos);
 create index if not exists kos_kecamatan_idx on public.kos(kecamatan);
 create index if not exists kos_kampus_terdekat_idx on public.kos(kampus_terdekat);

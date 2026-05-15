@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
-  const { data } = await supabase.from("kos").select("nama_kos, alamat, kecamatan, kategori_kos, image_url").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("kos").select("nama_kos, alamat, kecamatan, kategori_kos, image_url").eq("id", id).eq("status_listing", "aktif").maybeSingle();
 
   if (!data) {
     return {

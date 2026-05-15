@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const cookieStore = await cookies();
     const supabase = createClient(cookieStore);
-    const { data, error } = await supabase.from("kos").select("id, created_at").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("kos").select("id, created_at").eq("status_listing", "aktif").order("created_at", { ascending: false });
 
     if (error || !data) {
       return staticRoutes;

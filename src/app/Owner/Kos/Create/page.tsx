@@ -15,6 +15,8 @@ const initialForm = {
   kampus_terdekat: "",
   kecamatan: "",
   kontak_pemilik: "",
+  tipe_pembayaran: "Bulanan" as const,
+  nominal_pembayaran: "",
   fasilitas: [] as string[],
 };
 
@@ -98,13 +100,20 @@ export default function OwnerCreateKosPage() {
     if (!form.kontak_pemilik){
       setStatus("error");
       setMessage("Nomor HP Pemilik tidak boleh kosong.");
+      return;
+    }
+
+    if (!form.nominal_pembayaran) {
+      setStatus("error");
+      setMessage("Nominal biaya tayang tidak boleh kosong.");
+      return;
     }
 
     setIsLoading(true);
     setStatus("");
     setMessage("");
 
-    const { error } = await TambahKos({ ...form, harga: Number(form.harga) }, imageFile, detailImages);
+    const { error } = await TambahKos({ ...form, harga: Number(form.harga), nominal_pembayaran: Number(form.nominal_pembayaran) }, imageFile, detailImages);
 
     if (error) {
       setStatus("error");
@@ -164,6 +173,20 @@ export default function OwnerCreateKosPage() {
                   <input value={form.kecamatan} onChange={(e) => handleChange("kecamatan", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Sumbersari" />
                 </div>
                 <div>
+                  <label className="text-sm font-medium text-slate-700">Tipe Tagihan Tayang</label>
+                  <select value={form.tipe_pembayaran} onChange={(e) => handleChange("tipe_pembayaran", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100">
+                    <option value="Bulanan">Bulanan</option>
+                    <option value="Tahunan">Tahunan</option>
+                    <option value="DP">DP</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Nominal Biaya Tayang</label>
+                  <input value={form.nominal_pembayaran} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="750000" />
+                  <p className="mt-2 text-xs text-slate-500">Jatuh tempo pembayaran pemilik akan dihitung otomatis dari tipe tagihan saat data disimpan.</p>
+                </div>
+                <div>
                   <label className="text-sm font-medium text-slate-700">Foto Depan / Cover</label>
                   <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
                 </div>
@@ -191,7 +214,7 @@ export default function OwnerCreateKosPage() {
                 <button type="submit" disabled={isLoading} className="rounded-xl hover:cursor-pointer bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isLoading ? "Menyimpan..." : "Simpan Kos"}
                 </button>
-                <button type="button" onClick={() => resetForm()} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                <button type="button" onClick={() => resetForm()} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:cursor-pointer hover:bg-slate-50">
                   Reset
                 </button>
               </div>
@@ -209,6 +232,7 @@ export default function OwnerCreateKosPage() {
                   <p className="mt-1 text-sm text-slate-500">{form.jarak_kampus || "Jarak kampus"}</p>
                   <p className="mt-1 text-sm text-slate-500">{form.alamat || "Alamat lengkap kos"}</p>
                   <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas belum dipilih"}</p>
+                  <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} • ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
                   <p className="mt-3 font-bold text-[#00885D]">{form.harga ? `Rp ${Number(form.harga).toLocaleString("id-ID")}/bulan` : "Harga belum diisi"}</p>
                 </div>
               </div>
