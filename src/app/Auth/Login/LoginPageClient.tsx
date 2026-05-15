@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Login, LoginWithGoogle } from "@/app/services/auth";
+import { GetCurrentUserRole, Login, LoginWithGoogle } from "@/app/services/auth";
 import { useEffect, useState } from "react";
 
 export default function LoginPageClient() {
@@ -13,8 +13,35 @@ export default function LoginPageClient() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const syncExistingSession = async () => {
+      const { role, requiresLogin } = await GetCurrentUserRole();
+
+      if (!requiresLogin) {
+        const redirect = searchParams.get("redirect");
+        if (redirect) {
+          router.replace(redirect);
+          return;
+        }
+
+        if (role === "owner") {
+          router.replace("/Owner/Dashboard");
+          return;
+        }
+
+        router.replace("/");
+        return;
+      }
+
+      setIsCheckingSession(false);
+    };
+
+    syncExistingSession();
+  }, [router, searchParams]);
 
   useEffect(() => {
     if (searchParams.get("registered") === "1") {
@@ -34,6 +61,22 @@ export default function LoginPageClient() {
       setMessage("Password berhasil diperbarui. Silakan masuk dengan password baru.");
     }
   }, [searchParams]);
+
+  if (isCheckingSession) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+        <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+          <div className="space-y-4">
+            <div className="h-8 w-40 animate-pulse rounded-lg bg-slate-100"></div>
+            <div className="h-4 w-full animate-pulse rounded-lg bg-slate-100"></div>
+            <div className="h-12 w-full animate-pulse rounded-xl bg-slate-100"></div>
+            <div className="h-12 w-full animate-pulse rounded-xl bg-slate-100"></div>
+            <div className="h-12 w-full animate-pulse rounded-xl bg-slate-100"></div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

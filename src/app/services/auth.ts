@@ -188,6 +188,34 @@ export async function GetCurrentProfile(): Promise<CurrentProfileResult> {
     };
 }
 
+export async function GetCurrentUserRole() {
+    const supabase = createClient();
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+
+    if (userError) {
+        return { role: null, error: userError, requiresLogin: true };
+    }
+
+    if (!userData.user) {
+        return { role: null, error: null, requiresLogin: true };
+    }
+
+    const { data: profileData, error: profileError } = await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle();
+
+    if (profileError) {
+        return { role: null, error: profileError, requiresLogin: false };
+    }
+
+    const profileRole = normalizeRole(profileData?.role);
+    const metadataRole = normalizeRole(userData.user.user_metadata?.role);
+
+    return {
+        role: profileRole ?? metadataRole ?? null,
+        error: null,
+        requiresLogin: false,
+    };
+}
+
 export async function UpdateCurrentProfile(username: string) {
     const supabase = createClient();
     const trimmedUsername = username.trim();
