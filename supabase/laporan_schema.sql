@@ -4,14 +4,15 @@ create table if not exists public.pembayaran_kos (
   periode_label text,
   tanggal_jatuh_tempo date,
   tanggal_pembayaran date,
-  tipe_pembayaran text check (tipe_pembayaran in ('Bulanan', 'Tahunan', 'DP', 'Lainnya')),
+  tipe_pembayaran text check (tipe_pembayaran in ('Bulanan', 'Tahunan', 'DP', 'Trial', 'Lainnya')),
   nominal_pembayaran integer check (nominal_pembayaran is null or nominal_pembayaran >= 0),
-  status_pembayaran text not null default 'Belum bayar' check (status_pembayaran in ('Belum bayar', 'Sudah bayar', 'Terlambat', 'Menunggu konfirmasi')),
+  status_pembayaran text not null default 'Belum' check (status_pembayaran in ('Belum', 'Sudah', 'Terlambat')),
   catatan text,
   created_at timestamp with time zone default now(),
   updated_at timestamp with time zone default now()
 );
 
+create unique index if not exists pembayaran_kos_kos_id_unique_idx on public.pembayaran_kos(kos_id);
 create index if not exists pembayaran_kos_kos_id_idx on public.pembayaran_kos(kos_id);
 create index if not exists pembayaran_kos_tanggal_jatuh_tempo_idx on public.pembayaran_kos(tanggal_jatuh_tempo);
 create index if not exists pembayaran_kos_status_idx on public.pembayaran_kos(status_pembayaran);

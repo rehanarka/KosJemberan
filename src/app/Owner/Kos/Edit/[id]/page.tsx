@@ -117,6 +117,7 @@ export default function OwnerEditKosPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
 
     if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || (form.tipe_pembayaran !== "Trial" && !form.nominal_pembayaran)) {
       setStatus("error");

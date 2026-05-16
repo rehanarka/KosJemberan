@@ -59,6 +59,7 @@ export default function OwnerCreateKosPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
 
     if (!imageFile) {
       setStatus("error");
