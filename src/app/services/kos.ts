@@ -17,7 +17,7 @@ export type KosItem = {
   created_at?: string | null;
 };
 
-export type TipePembayaran = "Bulanan" | "Tahunan" | "DP" | "Lainnya";
+export type TipePembayaran = "Bulanan" | "Tahunan" | "DP" | "Trial" | "Lainnya";
 
 export type KosForm = {
   nama_kos: string;
@@ -141,6 +141,8 @@ const getNextDueDate = (tipePembayaran: string, baseDate = new Date()) => {
     dueDate = addYears(normalizedBaseDate, 1);
   } else if (tipePembayaran === "DP") {
     dueDate = addDays(normalizedBaseDate, 14);
+  } else if (tipePembayaran === "Trial") {
+    dueDate = addDays(normalizedBaseDate, 14);
   } else if (tipePembayaran === "Lainnya") {
     dueDate = addDays(normalizedBaseDate, 30);
   }
@@ -161,6 +163,9 @@ const buildPembayaranPayload = (kos: KosForm, baseDate = new Date()) => {
   } else if (kos.tipe_pembayaran === "DP") {
     dueDate = getNextDueDate(kos.tipe_pembayaran, baseDate);
     periodeLabel = "Pembayaran DP";
+  } else if (kos.tipe_pembayaran === "Trial") {
+    dueDate = getNextDueDate(kos.tipe_pembayaran, baseDate);
+    periodeLabel = "Masa trial";
   } else if (kos.tipe_pembayaran === "Lainnya") {
     dueDate = getNextDueDate(kos.tipe_pembayaran, baseDate);
     periodeLabel = "Pembayaran fleksibel";
@@ -170,7 +175,7 @@ const buildPembayaranPayload = (kos: KosForm, baseDate = new Date()) => {
     periode_label: periodeLabel,
     tanggal_jatuh_tempo: dueDate ? formatDateOnly(dueDate) : null,
     tipe_pembayaran: kos.tipe_pembayaran,
-    nominal_pembayaran: kos.nominal_pembayaran,
+    nominal_pembayaran: kos.tipe_pembayaran === "Trial" ? 0 : kos.nominal_pembayaran,
   };
 };
 
@@ -351,7 +356,7 @@ export async function TambahKos(kos: KosForm, imageFile: File | null, detailImag
   const { error: pembayaranError } = await supabase.from("pembayaran_kos").insert({
     kos_id: insertedKos.id,
     ...pembayaranPayload,
-    status_pembayaran: "Sudah bayar",
+    status_pembayaran: "Sudah",
     tanggal_pembayaran: formatDateOnly(new Date()),
   });
 
@@ -446,7 +451,7 @@ export async function UpdateKos(kosId: string, kos: KosForm, options: UpdateKosO
   if (existingPembayaran) {
     const { error: pembayaranUpdateError } = await supabase.from("pembayaran_kos").update({
       ...pembayaranPayload,
-      status_pembayaran: existingPembayaran.status_pembayaran ?? "Belum bayar",
+      status_pembayaran: existingPembayaran.status_pembayaran ?? "Belum",
       tanggal_pembayaran: existingPembayaran.tanggal_pembayaran ?? null,
     }).eq("id", existingPembayaran.id);
 
@@ -533,7 +538,7 @@ export async function TandaiPembayaranSudahBayar(pembayaranId: string) {
   const { error } = await supabase.from("pembayaran_kos").update({
     tanggal_pembayaran: formatDateOnly(paidDate),
     tanggal_jatuh_tempo: nextDueDate ? formatDateOnly(nextDueDate) : null,
-    status_pembayaran: "Sudah bayar",
+    status_pembayaran: "Sudah",
   }).eq("id", pembayaranId);
 
   if (error) {

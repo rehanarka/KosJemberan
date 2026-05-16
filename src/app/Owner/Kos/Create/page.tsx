@@ -1,12 +1,17 @@
 "use client";
 
-import { TambahKos } from "@/app/services/kos";
+import { KosForm, TambahKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { useMemo, useState } from "react";
 
 const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon Pribadi", "Kamar Mandi Luar", "AC", "Kipas Angin", "TV", "Mesin Cuci"];
 
-const initialForm = {
+type CreateKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran"> & {
+  harga: string;
+  nominal_pembayaran: string;
+};
+
+const initialForm: CreateKosFormState = {
   nama_kos: "",
   kategori_kos: "Putra",
   harga: "",
@@ -15,7 +20,7 @@ const initialForm = {
   kampus_terdekat: "",
   kecamatan: "",
   kontak_pemilik: "",
-  tipe_pembayaran: "Bulanan" as const,
+  tipe_pembayaran: "Bulanan",
   nominal_pembayaran: "",
   fasilitas: [] as string[],
 };
@@ -103,7 +108,7 @@ export default function OwnerCreateKosPage() {
       return;
     }
 
-    if (!form.nominal_pembayaran) {
+    if (form.tipe_pembayaran !== "Trial" && !form.nominal_pembayaran) {
       setStatus("error");
       setMessage("Nominal biaya tayang tidak boleh kosong.");
       return;
@@ -113,7 +118,7 @@ export default function OwnerCreateKosPage() {
     setStatus("");
     setMessage("");
 
-    const { error } = await TambahKos({ ...form, harga: Number(form.harga), nominal_pembayaran: Number(form.nominal_pembayaran) }, imageFile, detailImages);
+    const { error } = await TambahKos({ ...form, harga: Number(form.harga), nominal_pembayaran: form.tipe_pembayaran === "Trial" ? 0 : Number(form.nominal_pembayaran) }, imageFile, detailImages);
 
     if (error) {
       setStatus("error");
@@ -178,13 +183,14 @@ export default function OwnerCreateKosPage() {
                     <option value="Bulanan">Bulanan</option>
                     <option value="Tahunan">Tahunan</option>
                     <option value="DP">DP</option>
+                    <option value="Trial">Trial</option>
                     <option value="Lainnya">Lainnya</option>
                   </select>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Nominal Biaya Tayang</label>
-                  <input value={form.nominal_pembayaran} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="750000" />
-                  <p className="mt-2 text-xs text-slate-500">Jatuh tempo pembayaran pemilik akan dihitung otomatis dari tipe tagihan saat data disimpan.</p>
+                  <input value={form.tipe_pembayaran === "Trial" ? "0" : form.nominal_pembayaran} disabled={form.tipe_pembayaran === "Trial"} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400" placeholder="750000" />
+                  <p className="mt-2 text-xs text-slate-500">{form.tipe_pembayaran === "Trial" ? "Trial otomatis gratis saat data disimpan." : "Jatuh tempo pembayaran pemilik akan dihitung otomatis dari tipe tagihan saat data disimpan."}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Foto Depan / Cover</label>

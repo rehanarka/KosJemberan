@@ -41,23 +41,23 @@ function getStatusPembayaran(item: OwnerReportItem) {
   const dueDate = item.tanggal_jatuh_tempo ? new Date(item.tanggal_jatuh_tempo) : null;
 
   if (!dueDate || Number.isNaN(dueDate.getTime())) {
-    return item.status_pembayaran ?? "Belum dibayar pemilik";
+    return item.status_pembayaran ?? "Belum";
   }
 
   const normalizedDueDate = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
 
-  if (item.status_pembayaran === "Sudah bayar") {
-    if (normalizedToday < normalizedDueDate) return "Sudah bayar";
-    if (normalizedToday.getTime() === normalizedDueDate.getTime()) return "Belum dibayar pemilik";
+  if (item.status_pembayaran === "Sudah") {
+    if (normalizedToday < normalizedDueDate) return "Sudah";
+    if (normalizedToday.getTime() === normalizedDueDate.getTime()) return "Belum";
     return "Terlambat";
   }
 
   if (normalizedToday > normalizedDueDate) return "Terlambat";
-  return "Belum dibayar pemilik";
+  return "Belum";
 }
 
 function getStatusClass(status: string) {
-  if (status === "Belum dibayar pemilik" || status === "Belum bayar") return "bg-amber-50 text-amber-700";
+  if (status === "Belum") return "bg-amber-50 text-amber-700";
   if (status === "Terlambat") return "bg-red-50 text-red-600";
   return "bg-emerald-50 text-[#00885D]";
 }
@@ -242,7 +242,7 @@ export default function OwnerLaporanPage() {
                             <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusClass(status)}`}>{status}</span>
                           </td>
                           <td className="px-6 py-4">
-                            {(status === "Belum dibayar pemilik" || status === "Terlambat") ? (
+                            {(status === "Belum" || status === "Terlambat") ? (
                               <button type="button" onClick={() => handleSudahBayar(item.id)} disabled={payingId === item.id} className="rounded-lg bg-[#00885D] px-3 py-2 text-xs font-semibold text-white transition hover:cursor-pointer hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                                 {payingId === item.id ? "Menyimpan..." : "Sudah bayar"}
                               </button>

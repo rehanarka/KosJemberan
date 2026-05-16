@@ -7,7 +7,12 @@ import { useEffect, useMemo, useState } from "react";
 
 const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon"];
 
-const initialForm = {
+type EditKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran"> & {
+  harga: string;
+  nominal_pembayaran: string;
+};
+
+const initialForm: EditKosFormState = {
   nama_kos: "",
   kategori_kos: "Putra",
   harga: "",
@@ -16,7 +21,7 @@ const initialForm = {
   kampus_terdekat: "",
   kecamatan: "",
   kontak_pemilik: "",
-  tipe_pembayaran: "Bulanan" as const,
+  tipe_pembayaran: "Bulanan",
   nominal_pembayaran: "",
   fasilitas: [] as string[],
 };
@@ -113,7 +118,7 @@ export default function OwnerEditKosPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || !form.nominal_pembayaran) {
+    if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || (form.tipe_pembayaran !== "Trial" && !form.nominal_pembayaran)) {
       setStatus("error");
       setMessage("Semua kolom utama termasuk biaya tayang wajib diisi.");
       return;
@@ -133,7 +138,7 @@ export default function OwnerEditKosPage() {
       kecamatan: form.kecamatan,
       kontak_pemilik: form.kontak_pemilik,
       tipe_pembayaran: form.tipe_pembayaran,
-      nominal_pembayaran: Number(form.nominal_pembayaran),
+      nominal_pembayaran: form.tipe_pembayaran === "Trial" ? 0 : Number(form.nominal_pembayaran),
       fasilitas: form.fasilitas,
     };
 
@@ -254,13 +259,14 @@ export default function OwnerEditKosPage() {
                       <option value="Bulanan">Bulanan</option>
                       <option value="Tahunan">Tahunan</option>
                       <option value="DP">DP</option>
+                      <option value="Trial">Trial</option>
                       <option value="Lainnya">Lainnya</option>
                     </select>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-slate-700">Nominal Biaya Tayang</label>
-                    <input value={form.nominal_pembayaran} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
-                    <p className="mt-2 text-xs text-slate-500">Jatuh tempo pembayaran pemilik berikutnya akan dihitung ulang otomatis dari tipe tagihan saat perubahan disimpan.</p>
+                    <input value={form.tipe_pembayaran === "Trial" ? "0" : form.nominal_pembayaran} disabled={form.tipe_pembayaran === "Trial"} onChange={(e) => handleChange("nominal_pembayaran", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400" />
+                    <p className="mt-2 text-xs text-slate-500">{form.tipe_pembayaran === "Trial" ? "Trial otomatis gratis saat data disimpan." : "Jatuh tempo pembayaran pemilik berikutnya akan dihitung ulang otomatis dari tipe tagihan saat perubahan disimpan."}</p>
                   </div>
                   <div className="col-span-2">
                     <label className="text-sm font-medium text-slate-700">Alamat</label>
