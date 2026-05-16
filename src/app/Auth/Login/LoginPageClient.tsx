@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GetCurrentUserRole, Login, LoginWithGoogle } from "@/app/services/auth";
+import { createClient } from "@/utils/supabase/client";
 import { useEffect, useState } from "react";
 
 export default function LoginPageClient() {
@@ -17,23 +18,36 @@ export default function LoginPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const redirectByRole = async () => {
+    const { role, requiresLogin } = await GetCurrentUserRole();
+
+    if (requiresLogin) {
+      setIsCheckingSession(false);
+      return;
+    }
+
+    const redirect = searchParams.get("redirect");
+    if (redirect) {
+      router.replace(redirect);
+      return;
+    }
+
+    if (role === "owner") {
+      router.replace("/Owner/Dashboard");
+      return;
+    }
+
+    router.replace("/");
+  };
+
   useEffect(() => {
+    const supabase = createClient();
+
     const syncExistingSession = async () => {
-      const { role, requiresLogin } = await GetCurrentUserRole();
+      const { data } = await supabase.auth.getSession();
 
-      if (!requiresLogin) {
-        const redirect = searchParams.get("redirect");
-        if (redirect) {
-          router.replace(redirect);
-          return;
-        }
-
-        if (role === "owner") {
-          router.replace("/Owner/Dashboard");
-          return;
-        }
-
-        router.replace("/");
+      if (data.session?.user) {
+        await redirectByRole();
         return;
       }
 
@@ -41,6 +55,19 @@ export default function LoginPageClient() {
     };
 
     syncExistingSession();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        await redirectByRole();
+        return;
+      }
+
+      setIsCheckingSession(false);
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, [router, searchParams]);
 
   useEffect(() => {
