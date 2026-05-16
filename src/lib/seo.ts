@@ -15,18 +15,32 @@ export const SITE_KEYWORDS = [
   "kos sumbersari jember",
 ];
 
+function normalizeBaseUrl(url: string | URL) {
+  const nextUrl = new URL(url);
+
+  if (nextUrl.hostname === "www.kosjemberan.com") {
+    nextUrl.hostname = "kosjemberan.com";
+  }
+
+  nextUrl.pathname = "/";
+  nextUrl.search = "";
+  nextUrl.hash = "";
+
+  return nextUrl;
+}
+
 export function getBaseUrl() {
   const explicitUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicitUrl) {
-    return new URL(explicitUrl);
+    return normalizeBaseUrl(explicitUrl);
   }
 
   const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
   if (productionDomain) {
-    return new URL(productionDomain.startsWith("http") ? productionDomain : `https://${productionDomain}`);
+    return normalizeBaseUrl(productionDomain.startsWith("http") ? productionDomain : `https://${productionDomain}`);
   }
 
-  return new URL("http://localhost:3000");
+  return normalizeBaseUrl("http://localhost:3000");
 }
 
 export function buildTitle(pageTitle?: string) {

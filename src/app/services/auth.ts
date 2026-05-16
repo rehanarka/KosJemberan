@@ -3,6 +3,25 @@ import { createClient } from "@/utils/supabase/client";
 const normalizeRole = (role: unknown) => typeof role === "string" ? role.trim().toLowerCase() : null;
 const getUsernameFromEmail = (email: string) => email.split("@")[0]?.trim() || "user";
 const getBrowserUrl = (path: string) => new URL(path, window.location.origin).toString();
+const getOwnerEmails = () =>
+    (process.env.NEXT_PUBLIC_OWNER_EMAILS ?? process.env.NEXT_PUBLIC_OWNER_EMAIL ?? "")
+        .split(",")
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean);
+const isOwnerEmail = (email: string) => getOwnerEmails().includes(email.trim().toLowerCase());
+const resolveRole = (email: string, ...roles: unknown[]) => {
+    if (email && isOwnerEmail(email)) {
+        return "Owner";
+    }
+
+    for (const role of roles) {
+        if (typeof role === "string" && role.trim() !== "") {
+            return role;
+        }
+    }
+
+    return "User";
+};
 
 type ServiceError = {
     message: string;
@@ -25,7 +44,7 @@ export async function ensureProfile(user: { id: string; email?: string | null; u
     const email = user.email ?? "";
     const username = typeof user.user_metadata?.username === "string" ? user.user_metadata.username : getUsernameFromEmail(email);
     const { data: existingProfile } = await supabase.from("profiles").select("role, username").eq("id", user.id).maybeSingle();
-    const role = typeof existingProfile?.role === "string" ? existingProfile.role : typeof user.user_metadata?.role === "string" ? user.user_metadata.role : "User";
+    const role = resolveRole(email, existingProfile?.role, user.user_metadata?.role);
     const nextUsername = typeof existingProfile?.username === "string" && existingProfile.username.trim() !== "" ? existingProfile.username : username;
 
     const { error } = await supabase.from("profiles").upsert({
@@ -40,6 +59,7 @@ export async function ensureProfile(user: { id: string; email?: string | null; u
 export async function Register(email:string, password:string){
     const supabase = createClient();
     const username = getUsernameFromEmail(email);
+    const role = resolveRole(email, "User");
     const result = await supabase.auth.signUp({
         email,
         password,
@@ -47,7 +67,7 @@ export async function Register(email:string, password:string){
             emailRedirectTo: getBrowserUrl("/Auth/Login?confirmed=1"),
             data: {
                 username,
-                role: "User",
+                role,
             },
         },
     });
@@ -63,7 +83,7 @@ export async function Register(email:string, password:string){
             user_metadata: {
                 ...result.data.user.user_metadata,
                 username,
-                role: "User",
+                role,
             },
         });
 
@@ -93,6 +113,8 @@ export async function Login(email: string, password: string) {
         return { error: null, role: null };
     }
 
+    await ensureProfile(user);
+
     const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("role")
@@ -100,12 +122,12 @@ export async function Login(email: string, password: string) {
         .single();
 
     if (profileError) {
-        return { error: profileError, role: null };
+        return { error: profileError, role: normalizeRole(resolveRole(user.email ?? "", user.user_metadata?.role)) };
     }
 
     return {
         error: null,
-        role: normalizeRole(profile.role)
+        role: normalizeRole(resolveRole(user.email ?? "", profile.role, user.user_metadata?.role))
     };
 }
 
@@ -208,9 +230,10 @@ export async function GetCurrentUserRole() {
 
     const profileRole = normalizeRole(profileData?.role);
     const metadataRole = normalizeRole(userData.user.user_metadata?.role);
+    const fallbackRole = normalizeRole(resolveRole(userData.user.email ?? "", profileData?.role, userData.user.user_metadata?.role));
 
     return {
-        role: profileRole ?? metadataRole ?? null,
+        role: profileRole ?? metadataRole ?? fallbackRole ?? null,
         error: null,
         requiresLogin: false,
     };
