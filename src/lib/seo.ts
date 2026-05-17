@@ -18,8 +18,8 @@ export const SITE_KEYWORDS = [
 function normalizeBaseUrl(url: string | URL) {
   const nextUrl = new URL(url);
 
-  if (nextUrl.hostname === "www.kosjemberan.com") {
-    nextUrl.hostname = "kosjemberan.com";
+  if (nextUrl.hostname === "kosjemberan.com") {
+    nextUrl.hostname = "www.kosjemberan.com";
   }
 
   nextUrl.pathname = "/";
