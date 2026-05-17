@@ -1,168 +1,106 @@
-"use client";
+import type { Metadata } from "next";
+import ListKosPageClient from "./ListKosPageClient";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME } from "@/lib/seo";
 
-import { GetKos, KosItem } from "@/app/services/kos";
-import HeaderInner from "@/components/headerInner";
-import Footer from "@/components/footer";
-import CheckBox from "@/utils/checkBox";
-import Slider from "@mui/material/Slider";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
-function formatHarga(value: number) {
-  if (value >= 1000000) return `${value / 1000000}JT`;
-  return `${value / 1000}K`;
+function pickValue(value: string | string[] | undefined) {
+  if (Array.isArray(value)) {
+    return value[0] ?? "";
+  }
+
+  return value ?? "";
 }
 
-function normalizeSearch(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/\bjln\b/g, "jalan")
-    .replace(/\bjl\b/g, "jalan")
-    .replace(/\bunej\b/g, "universitas jember")
-    .replace(/\bpolije\b/g, "politeknik negeri jember")
-    .replace(/\s+/g, " ")
-    .trim();
+function pickList(value: string | string[] | undefined) {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => item.split(",")).map((item) => item.trim()).filter(Boolean);
+  }
+
+  return (value ?? "").split(",").map((item) => item.trim()).filter(Boolean);
 }
 
-export default function Tasdda() {
-  const tipeKosOptions = ["Putra", "Putri", "Campur"];
-  const fasilitasOptions = ["AC", "Kamar Mandi Dalam", "Parkir Mobil", "Free Listrik"];
-  const [minimumHarga, setMinimumHarga] = useState(200000);
-  const [searchValue, setSearchValue] = useState("");
-  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [kosList, setKosList] = useState<KosItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+function buildListKosSeo(searchValue: string, selectedTypes: string[]) {
+  const normalizedSearch = searchValue.trim();
+  const normalizedTypes = selectedTypes.filter(Boolean);
 
-  const normalizedSearch = normalizeSearch(searchValue);
+  if (normalizedTypes.length > 0 && normalizedSearch) {
+    const title = `Kos ${normalizedTypes.join(" & ")} Dekat ${normalizedSearch} | ${SITE_NAME}`;
+    const description = `Temukan kos ${normalizedTypes.join(", ").toLowerCase()} dekat ${normalizedSearch} di Jember dengan pilihan harga, fasilitas, dan lokasi yang lebih sesuai di ${SITE_NAME}.`;
+    return { title, description };
+  }
 
-  const filteredKos = kosList.filter((kos) => {
-    const matchesHarga = kos.harga >= minimumHarga;
-    const matchesType = selectedTypes.length === 0 || selectedTypes.includes(kos.kategori_kos);
-    const matchesFacilities = selectedFacilities.length === 0 || selectedFacilities.every((facility) => kos.fasilitas.includes(facility));
-    const searchableText = normalizeSearch([kos.nama_kos, kos.alamat, kos.kampus_terdekat, kos.kecamatan, kos.jarak_kampus].join(" "));
-    const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
+  if (normalizedTypes.length > 0) {
+    const title = `Kos ${normalizedTypes.join(" & ")} di Jember | ${SITE_NAME}`;
+    const description = `Cari kos ${normalizedTypes.join(", ").toLowerCase()} di Jember dengan pilihan area, harga, dan fasilitas yang lebih terarah di ${SITE_NAME}.`;
+    return { title, description };
+  }
 
-    return matchesHarga && matchesType && matchesFacilities && matchesSearch;
-  });
+  if (normalizedSearch) {
+    const title = `Kos Dekat ${normalizedSearch} | ${SITE_NAME}`;
+    const description = `Lihat pilihan kos dekat ${normalizedSearch} di Jember, lengkap dengan harga, fasilitas, dan detail hunian di ${SITE_NAME}.`;
+    return { title, description };
+  }
 
-  const handleTypeChange = (type: string) => {setSelectedTypes((prev) => prev.includes(type) ? prev.filter((item) => item !== type) : [...prev, type]);};
-  const handleFacilityChange = (facility: string) => {setSelectedFacilities((prev) => prev.includes(facility) ? prev.filter((item) => item !== facility) : [...prev, facility]);};
+  return {
+    title: `Daftar Kos di Jember | ${SITE_NAME}`,
+    description: "Lihat daftar kos di Jember berdasarkan harga, tipe kos, fasilitas, dan area yang paling sesuai dengan kebutuhanmu.",
+  };
+}
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setSearchValue(params.get("search") ?? "");
-  }, []);
+export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const searchValue = pickValue(searchParams.search);
+  const selectedTypes = pickList(searchParams.kategori);
+  const { title, description } = buildListKosSeo(searchValue, selectedTypes);
+  const query = new URLSearchParams();
 
-  useEffect(() => {
-    const loadKos = async () => {
-      const { data } = await GetKos();
-      setKosList(data);
-      setIsLoading(false);
-    };
-    loadKos();
-  }, []);
+  if (searchValue) {
+    query.set("search", searchValue);
+  }
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [minimumHarga, searchValue, selectedTypes, selectedFacilities]);
+  if (selectedTypes.length > 0) {
+    query.set("kategori", selectedTypes.join(","));
+  }
 
-  const itemsPerPage = 6;
-  const totalPages = Math.max(1, Math.ceil(filteredKos.length / itemsPerPage));
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedKos = filteredKos.slice(startIndex, startIndex + itemsPerPage);
+  const canonical = query.toString() ? `/listKos?${query.toString()}` : "/listKos";
+
+  return {
+    title,
+    description,
+    keywords: [...SITE_KEYWORDS, "daftar kos jember", "filter kos jember", "list kos jember", searchValue, ...selectedTypes].filter(Boolean),
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: SITE_NAME,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: description || SITE_DESCRIPTION,
+    },
+  };
+}
+
+export default async function Page(props: { searchParams: SearchParams }) {
+  const searchParams = await props.searchParams;
+  const searchValue = pickValue(searchParams.search);
+  const selectedTypes = pickList(searchParams.kategori);
+  const selectedFacilities = pickList(searchParams.fasilitas);
+  const { title, description } = buildListKosSeo(searchValue, selectedTypes);
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <HeaderInner searchValue={searchValue} onSearchChange={setSearchValue} />
-      <section className="mx-auto grid max-w-6xl mt-15 md:mt-0 gap-6 px-4 py-26 lg:grid-cols-[280px_1fr]">
-        <section className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="rounded-2xl bg-slate-50 p-4">
-            <h1 className="text-lg font-semibold text-slate-900">Filter Kos</h1>
-            <p className="mt-1 text-sm text-slate-500">Pilih tipe, fasilitas penting, dan harga sesuai kebutuhanmu.</p>
-          </div>
-          <div className="mt-4 space-y-4">
-            <div className="rounded-2xl border border-slate-200 p-4">
-              <h2 className="mb-3 text-sm font-semibold text-slate-700">Tipe Kos</h2>
-              <CheckBox options={tipeKosOptions} selectedItems={selectedTypes} onItemChange={handleTypeChange} />
-            </div>
-            <div className="rounded-2xl border border-slate-200 p-4">
-              <h2 className="mb-3 text-sm font-semibold text-slate-700">Fasilitas</h2>
-              <CheckBox options={fasilitasOptions} selectedItems={selectedFacilities} onItemChange={handleFacilityChange} />
-            </div>
-            <div className="rounded-2xl border border-slate-200 p-4">
-              <div className="flex justify-between text-sm">
-                <h2 className="font-semibold text-slate-700">Harga Dari</h2>
-                <p className="text-[#118b62]">/Bulan</p>
-              </div>
-              <div className="mt-4 px-1">
-                <Slider value={minimumHarga} min={200000} max={1000000} step={50000} onChange={(_, value) => setMinimumHarga(value as number)} valueLabelDisplay="off" sx={{ color: "#00885D", px: 0, "& .MuiSlider-thumb": { width: 14, height: 14 }, "& .MuiSlider-rail": { opacity: 0.3 } }}/>
-              </div>
-              <div className="mt-2 flex justify-between text-sm text-slate-600">
-                <span>Mulai {formatHarga(minimumHarga)}</span>
-                <span>Ke atas</span>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">Daftar Kos</h1>
-              <p className="mt-1 text-sm text-slate-500">Menampilkan {filteredKos.length} kos mulai dari {formatHarga(minimumHarga)} per bulan{selectedFacilities.length > 0 ? ` dengan fasilitas ${selectedFacilities.join(", ")}` : ""}.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-sm sm:justify-end">
-              <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
-                Prev
-              </button>
-              <span className="rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
-                {currentPage} / {totalPages}
-              </span>
-              <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
-                Next
-              </button>
-            </div>
-          </div>
-          <div className="mt-4 max-w-lg">
-          </div>
-          {isLoading ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <div key={item} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <div className="h-44 w-full animate-pulse bg-slate-100"></div>
-                  <div className="space-y-3 p-4">
-                    <div className="h-5 w-20 animate-pulse rounded-full bg-slate-100"></div>
-                    <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-100"></div>
-                    <div className="h-4 w-24 animate-pulse rounded-lg bg-slate-100"></div>
-                    <div className="h-4 w-full animate-pulse rounded-lg bg-slate-100"></div>
-                    <div className="h-5 w-28 animate-pulse rounded-lg bg-slate-100"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 grid gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
-              {paginatedKos.map((kos) => (
-                <Link key={kos.id} href={`/Kos/Detail/${kos.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md hover:cursor-pointer">
-                  <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-                      <span className="text-xs text-slate-400">Kos bulanan</span>
-                    </div>
-                    <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
-                    <p className="mt-1 text-sm text-slate-500 font-semibold">{kos.jarak_kampus}</p>
-                    <p className="mt-1 text-xs text-slate-500">{kos.alamat}</p>
-                    <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      </section>
-      <Footer />
-    </main>
+    <ListKosPageClient
+      initialSearchValue={searchValue}
+      initialSelectedTypes={selectedTypes}
+      initialSelectedFacilities={selectedFacilities}
+      pageTitle={title.replace(` | ${SITE_NAME}`, "")}
+      pageDescription={description}
+    />
   );
 }
