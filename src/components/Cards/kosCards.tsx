@@ -28,7 +28,12 @@ export default function KosCards({ activeFilter, searchValue = "", kosList = [] 
     const searchableText = normalizeSearch([kos.nama_kos, kos.alamat, kos.kampus_terdekat, kos.kecamatan, kos.jarak_kampus].join(" "));
     const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
     return matchesFilter && matchesSearch;
-  });
+  }).sort(
+  (a, b) =>
+    new Date(b.created_at ?? 0).getTime() -
+    new Date(a.created_at ?? 0).getTime()
+)
+  .slice(0,5)
   
   return (
     <div className="mt-6 flex w-full gap-4 overflow-x-auto pb-2 sm:gap-6">
