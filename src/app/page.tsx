@@ -13,7 +13,6 @@ import Footer from "@/components/footer";
 import {motion} from "motion/react"
 
 export default function Home() {
-  const adminWhatsapp = "628990507061";
   const alasanCards = [
     { id: "1", title: "Menjangkau lebih banyak area di Jember", description: "Pilihan kos tidak berhenti di satu kawasan saja. Kamu bisa melihat opsi dari beberapa area di Jember lalu menyesuaikannya dengan kampus, aktivitas, dan budget." },
     { id: "2", title: "Informasi kos lebih ringkas", description: "Harga, jarak kampus, fasilitas, dan area kos ditampilkan lebih cepat terbaca supaya kamu tidak capek buka banyak halaman hanya untuk membandingkan." },
@@ -61,7 +60,7 @@ export default function Home() {
           </div>
           {isLoading ? (
             <div className="mt-6 flex gap-4 overflow-x-auto pb-2 sm:gap-6">
-              {[1, 2, 3].map((item) => (
+              {[1, 2, 3, 4, 5].map((item) => (
                 <div key={item} className="w-[16.25rem] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[17.8125rem]">
                   <div className="h-44 w-full animate-pulse bg-slate-100"></div>
                   <div className="space-y-3 p-4">
