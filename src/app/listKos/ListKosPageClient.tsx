@@ -6,6 +6,7 @@ import Footer from "@/components/footer";
 import CheckBox from "@/utils/checkBox";
 import Slider from "@mui/material/Slider";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 type ListKosPageClientProps = {
@@ -48,6 +49,8 @@ export default function ListKosPageClient({
   const [currentPage, setCurrentPage] = useState(1);
   const [kosList, setKosList] = useState<KosItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [visibleCountMobile, setVisibleCountMobile] = useState(6);
 
   const normalizedSearch = normalizeSearch(searchValue);
 
@@ -75,12 +78,26 @@ export default function ListKosPageClient({
 
   useEffect(() => {
     setCurrentPage(1);
+    setVisibleCountMobile(6);
   }, [minimumHarga, searchValue, selectedTypes, selectedFacilities]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    const syncViewport = () => setIsMobile(mediaQuery.matches);
+
+    syncViewport();
+    mediaQuery.addEventListener("change", syncViewport);
+
+    return () => {
+      mediaQuery.removeEventListener("change", syncViewport);
+    };
+  }, []);
 
   const itemsPerPage = 6;
   const totalPages = Math.max(1, Math.ceil(filteredKos.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedKos = filteredKos.slice(startIndex, startIndex + itemsPerPage);
+  const mobileKos = filteredKos.slice(0, visibleCountMobile);
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -151,32 +168,39 @@ export default function ListKosPageClient({
             </div>
           ) : (
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {paginatedKos.map((kos) => (
-                <Link key={kos.id} href={`/Kos/Detail/${kos.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:translate-y-[-4px] hover:cursor-pointer hover:shadow-md">
-                  <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
-                      <span className="text-xs text-slate-400">Kos bulanan</span>
+              {(isMobile ? mobileKos : paginatedKos).map((kos, index) => (
+                <motion.div
+                  key={kos.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: index * 0.05 }}
+                >
+                  <Link href={`/Kos/Detail/${kos.id}`} className="block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:translate-y-[-4px] hover:cursor-pointer hover:shadow-md">
+                    <img src={kos.image} alt={kos.nama_kos} className="h-44 w-full object-cover" />
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{kos.kategori_kos}</span>
+                        <span className="text-xs text-slate-400">Kos bulanan</span>
+                      </div>
+                      <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
+                      <p className="mt-1 text-sm font-semibold text-slate-500">{kos.jarak_kampus}</p>
+                      <p className="mt-1 text-xs text-slate-500">{kos.alamat}</p>
+                      <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
                     </div>
-                    <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
-                    <p className="mt-1 text-sm font-semibold text-slate-500">{kos.jarak_kampus}</p>
-                    <p className="mt-1 text-xs text-slate-500">{kos.alamat}</p>
-                    <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
-                  </div>
-                </Link>
+                  </Link>
+                </motion.div>
               ))}
-            <div className="flex lg:hidden  shrink-0 items-center gap-2 text-sm sm:justify-end">
-              <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
-                Prev
-              </button>
-              <span className=" rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
-                {currentPage} / {totalPages}
-              </span>
-              <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
-                Next
-              </button>
             </div>
+          )}
+          {!isLoading && isMobile && mobileKos.length < filteredKos.length && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCountMobile((prev) => Math.min(prev + 6, filteredKos.length))}
+                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Muat lebih banyak
+              </button>
             </div>
           )}
         </section>
