@@ -122,11 +122,11 @@ export default function ListKosPageClient({
               <p className="mt-1 text-sm text-slate-500">{pageDescription}</p>
               <p className="mt-2 text-sm text-slate-500">Menampilkan {filteredKos.length} kos mulai dari {formatHarga(minimumHarga)} per bulan{selectedFacilities.length > 0 ? ` dengan fasilitas ${selectedFacilities.join(", ")}` : ""}.</p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 text-sm sm:justify-end">
+            <div className="hidden lg:flex  shrink-0 items-center gap-2 text-sm sm:justify-end">
               <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
                 Prev
               </button>
-              <span className="rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
+              <span className=" rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
                 {currentPage} / {totalPages}
               </span>
               <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
@@ -166,6 +166,17 @@ export default function ListKosPageClient({
                   </div>
                 </Link>
               ))}
+            <div className="flex lg:hidden  shrink-0 items-center gap-2 text-sm sm:justify-end">
+              <button onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))} disabled={currentPage === 1} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
+                Prev
+              </button>
+              <span className=" rounded-lg bg-emerald-50 px-3 py-1.5 font-medium text-[#00885D]">
+                {currentPage} / {totalPages}
+              </span>
+              <button onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages} className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">
+                Next
+              </button>
+            </div>
             </div>
           )}
         </section>
