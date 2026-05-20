@@ -43,6 +43,10 @@ export function getBaseUrl() {
   return normalizeBaseUrl("http://localhost:3000");
 }
 
+export function buildAbsoluteUrl(path = "/") {
+  return new URL(path, getBaseUrl()).toString();
+}
+
 export function buildTitle(pageTitle?: string) {
   if (!pageTitle) {
     return `${SITE_NAME} | Cari Kos di Jember`;

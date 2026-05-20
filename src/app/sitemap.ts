@@ -1,43 +1,42 @@
 import type { MetadataRoute } from "next";
 import { cookies } from "next/headers";
-import { getBaseUrl } from "@/lib/seo";
+import { buildAbsoluteUrl } from "@/lib/seo";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getBaseUrl();
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}/`,
+      url: buildAbsoluteUrl("/"),
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
     },
     {
-      url: `${baseUrl}/listKos`,
+      url: buildAbsoluteUrl("/listKos"),
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/kos-putra-jember`,
+      url: buildAbsoluteUrl("/kos-putra-jember"),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/kos-putri-jember`,
+      url: buildAbsoluteUrl("/kos-putri-jember"),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/kos-dekat-unej`,
+      url: buildAbsoluteUrl("/kos-dekat-unej"),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/kos-dekat-polije`,
+      url: buildAbsoluteUrl("/kos-dekat-polije"),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
@@ -54,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     const kosRoutes: MetadataRoute.Sitemap = data.map((item) => ({
-      url: `${baseUrl}/Kos/Detail/${item.id}`,
+      url: buildAbsoluteUrl(`/Kos/Detail/${item.id}`),
       lastModified: item.created_at ? new Date(item.created_at) : new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
