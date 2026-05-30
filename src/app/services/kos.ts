@@ -340,11 +340,26 @@ const mapOwnerReportItem = (item: any): OwnerReportItem => ({
   created_at: item.created_at ?? null,
 });
 
+const isKosVarianMissingError = (error: { message?: string } | null | undefined) => {
+  const message = error?.message?.toLowerCase() ?? "";
+  return message.includes("kos_varian") || message.includes("could not find a relationship");
+};
+
 export async function GetKos() {
   const supabase = createClient();
   const { data, error } = await supabase.from("kos").select("*, kos_varian(*)").eq("status_listing", "aktif").order("created_at", { ascending: false });
 
   if (error) {
+    if (isKosVarianMissingError(error)) {
+      const fallback = await supabase.from("kos").select("*").eq("status_listing", "aktif").order("created_at", { ascending: false });
+
+      if (fallback.error) {
+        return { data: [], error: fallback.error };
+      }
+
+      return { data: (fallback.data ?? []).map(mapKosItem), error: null };
+    }
+
     return { data: [], error };
   }
 
@@ -356,6 +371,16 @@ export async function GetOwnerKos() {
   const { data, error } = await supabase.from("kos").select("*, kos_varian(*)").order("created_at", { ascending: false });
 
   if (error) {
+    if (isKosVarianMissingError(error)) {
+      const fallback = await supabase.from("kos").select("*").order("created_at", { ascending: false });
+
+      if (fallback.error) {
+        return { data: [], error: fallback.error };
+      }
+
+      return { data: (fallback.data ?? []).map(mapKosItem), error: null };
+    }
+
     return { data: [], error };
   }
 
@@ -387,6 +412,22 @@ export async function GetKosById(kosId: string, includeInactive = false) {
   const { data, error } = await query.maybeSingle();
 
   if (error) {
+    if (isKosVarianMissingError(error)) {
+      let fallbackQuery = supabase.from("kos").select("*").eq("id", kosId);
+
+      if (!includeInactive) {
+        fallbackQuery = fallbackQuery.eq("status_listing", "aktif");
+      }
+
+      const fallback = await fallbackQuery.maybeSingle();
+
+      if (fallback.error) {
+        return { data: null, error: fallback.error };
+      }
+
+      return { data: fallback.data ? mapKosItem(fallback.data) : null, error: null };
+    }
+
     return { data: null, error };
   }
 
@@ -398,6 +439,10 @@ export async function GetKosVarians(kosId: string) {
   const { data, error } = await supabase.from("kos_varian").select("*").eq("kos_id", kosId).order("urutan", { ascending: true });
 
   if (error) {
+    if (isKosVarianMissingError(error)) {
+      return { data: [], error: null };
+    }
+
     return { data: [], error };
   }
 

@@ -32,19 +32,3 @@ create table if not exists public.kos_varian (
 
 create index if not exists kos_varian_kos_id_idx on public.kos_varian(kos_id);
 create index if not exists kos_varian_harga_idx on public.kos_varian(harga);
-
-insert into public.kos (
-  nama_kos,
-  kategori_kos,
-  harga,
-  jarak_kampus,
-  alamat,
-  kampus_terdekat,
-  kecamatan,
-  fasilitas,
-  image_url
-)
-values
-  ('Kos Putra Arvin', 'Putra', 750000, '6 menit dari UNEJ', 'Jalan Jawa No. 12, Sumbersari, Jember', 'Universitas Jember', 'Sumbersari', '{"WiFi","Kasur","Lemari"}', 'https://picsum.photos/seed/kos-putra-arvin/400/300'),
-  ('Kos Putri Melati', 'Putri', 850000, '4 menit dari UNEJ', 'Jalan Kalimantan No. 8, Sumbersari, Jember', 'Universitas Jember', 'Sumbersari', '{"WiFi","Kamar Mandi Dalam","Meja Belajar"}', 'https://picsum.photos/seed/kos-putri-melati/400/300'),
-  ('Kos Campur Kaliwates', 'Campur', 1300000, '10 menit dari Polije', 'Jalan Gajah Mada No. 30, Kaliwates, Jember', 'Politeknik Negeri Jember', 'Kaliwates', '{"WiFi","Parkir Mobil","Dapur Pribadi"}', 'https://picsum.photos/seed/kos-campur-kaliwates/400/300');
