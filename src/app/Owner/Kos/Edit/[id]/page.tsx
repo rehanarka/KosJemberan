@@ -1,15 +1,19 @@
 "use client";
 
-import { GetKosById, GetKosPembayaran, GetKosPhotos, KosForm, KosItem, KosPembayaranItem, KosPhoto, UpdateKos } from "@/app/services/kos";
+import { GetKosById, GetKosPembayaran, GetKosPhotos, GetKosVarians, KosForm, KosItem, KosPembayaranItem, KosPhoto, KosVarian, UpdateKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon Pribadi", "Kamar Mandi Luar", "AC", "Kipas Angin", "TV", "Mesin Cuci"];
 
-type EditKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran"> & {
+type EditKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran" | "varian_kamar"> & {
   harga: string;
   nominal_pembayaran: string;
+};
+
+type VarianFormState = Omit<KosVarian, "harga"> & {
+  harga: string;
 };
 
 const initialForm: EditKosFormState = {
@@ -23,12 +27,18 @@ const initialForm: EditKosFormState = {
   kontak_pemilik: "",
   tipe_pembayaran: "Bulanan",
   nominal_pembayaran: "",
-  fasilitas: [] as string[],
+  fasilitas: [],
 };
 
 function normalizeWhatsappNumber(value: string) {
   return value.replace("https://wa.me/", "").trim();
 }
+
+const createInitialVarian = (): VarianFormState => ({
+  nama_varian: "",
+  harga: "",
+  fasilitas: [],
+});
 
 export default function OwnerEditKosPage() {
   const params = useParams<{ id: string }>();
@@ -38,6 +48,7 @@ export default function OwnerEditKosPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState(initialForm);
+  const [varians, setVarians] = useState<VarianFormState[]>([]);
   const [currentKos, setCurrentKos] = useState<KosItem | null>(null);
   const [currentPembayaran, setCurrentPembayaran] = useState<KosPembayaranItem | null>(null);
   const [currentPhotos, setCurrentPhotos] = useState<KosPhoto[]>([]);
@@ -50,15 +61,19 @@ export default function OwnerEditKosPage() {
   const newDetailPreviewUrls = useMemo(() => newDetailImages.map((file) => URL.createObjectURL(file)), [newDetailImages]);
   const visibleCurrentPhotos = currentPhotos.filter((photo) => !deletedPhotoIds.includes(photo.id));
   const displayCover = coverAction === "remove" ? "" : coverPreviewUrl || currentKos?.image || "";
+  const variantHargaList = varians.map((item) => Number(item.harga || 0)).filter((item) => item > 0);
+  const displayHargaMin = variantHargaList.length > 0 ? Math.min(...variantHargaList) : Number(form.harga || 0);
+  const displayHargaMax = variantHargaList.length > 0 ? Math.max(...variantHargaList) : Number(form.harga || 0);
 
   useEffect(() => {
     const loadKos = async () => {
       if (!params?.id) return;
 
-      const [{ data: kosData, error: kosError }, { data: pembayaranData, error: pembayaranError }, { data: photoData, error: photoError }] = await Promise.all([
+      const [{ data: kosData, error: kosError }, { data: pembayaranData, error: pembayaranError }, { data: photoData, error: photoError }, { data: varianData, error: varianError }] = await Promise.all([
         GetKosById(params.id, true),
         GetKosPembayaran(params.id),
         GetKosPhotos(params.id),
+        GetKosVarians(params.id),
       ]);
 
       if (kosError || !kosData) {
@@ -68,19 +83,21 @@ export default function OwnerEditKosPage() {
         return;
       }
 
-      if (photoError) {
-        setStatus("error");
-        setMessage(photoError.message || "Foto detail gagal dimuat.");
-      }
-
-      if (pembayaranError) {
-        setStatus("error");
-        setMessage(pembayaranError.message || "Data biaya tayang gagal dimuat.");
-      }
+      if (photoError) setMessage(photoError.message || "Foto detail gagal dimuat.");
+      if (pembayaranError) setMessage(pembayaranError.message || "Data biaya tayang gagal dimuat.");
+      if (varianError) setMessage(varianError.message || "Data varian kamar gagal dimuat.");
 
       setCurrentKos(kosData);
       setCurrentPembayaran(pembayaranData);
       setCurrentPhotos(photoData);
+      setVarians(varianData.map((item) => ({
+        id: item.id,
+        kos_id: item.kos_id,
+        nama_varian: item.nama_varian,
+        harga: String(item.harga),
+        fasilitas: item.fasilitas,
+        urutan: item.urutan,
+      })));
       setForm({
         nama_kos: kosData.nama_kos,
         kategori_kos: kosData.kategori_kos,
@@ -111,6 +128,25 @@ export default function OwnerEditKosPage() {
     }));
   };
 
+  const addVarian = () => {
+    setVarians((prev) => [...prev, createInitialVarian()]);
+  };
+
+  const removeVarian = (index: number) => {
+    setVarians((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const handleVarianChange = (index: number, field: keyof VarianFormState, value: string) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
+  };
+
+  const handleVarianFasilitasChange = (index: number, value: string) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? {
+      ...item,
+      fasilitas: item.fasilitas.includes(value) ? item.fasilitas.filter((fasilitas) => fasilitas !== value) : [...item.fasilitas, value],
+    } : item));
+  };
+
   const toggleDeletePhoto = (photoId: string) => {
     setDeletedPhotoIds((prev) => prev.includes(photoId) ? prev.filter((item) => item !== photoId) : [...prev, photoId]);
   };
@@ -119,9 +155,15 @@ export default function OwnerEditKosPage() {
     e.preventDefault();
     if (isSaving) return;
 
-    if (!form.nama_kos || !form.harga || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || (form.tipe_pembayaran !== "Trial" && !form.nominal_pembayaran)) {
+    if (!form.nama_kos || (!form.harga && varians.length === 0) || !form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik || (form.tipe_pembayaran !== "Trial" && !form.nominal_pembayaran)) {
       setStatus("error");
       setMessage("Semua kolom utama termasuk biaya tayang wajib diisi.");
+      return;
+    }
+
+    if (varians.some((item) => !item.nama_varian.trim() || !item.harga)) {
+      setStatus("error");
+      setMessage("Semua varian kamar harus punya nama dan harga.");
       return;
     }
 
@@ -132,7 +174,7 @@ export default function OwnerEditKosPage() {
     const payload: KosForm = {
       nama_kos: form.nama_kos,
       kategori_kos: form.kategori_kos,
-      harga: Number(form.harga),
+      harga: Number(form.harga || 0),
       jarak_kampus: form.jarak_kampus,
       alamat: form.alamat,
       kampus_terdekat: form.kampus_terdekat,
@@ -141,6 +183,14 @@ export default function OwnerEditKosPage() {
       tipe_pembayaran: form.tipe_pembayaran,
       nominal_pembayaran: form.tipe_pembayaran === "Trial" ? 0 : Number(form.nominal_pembayaran),
       fasilitas: form.fasilitas,
+      varian_kamar: varians.map((item) => ({
+        id: item.id,
+        kos_id: item.kos_id,
+        nama_varian: item.nama_varian,
+        harga: Number(item.harga),
+        fasilitas: item.fasilitas,
+        urutan: item.urutan,
+      })),
     };
 
     const { error } = await UpdateKos(params.id, payload, {
@@ -164,10 +214,11 @@ export default function OwnerEditKosPage() {
     setCoverFile(null);
     setCoverAction("keep");
 
-    const [{ data: kosData }, { data: pembayaranData }, { data: photoData }] = await Promise.all([
+    const [{ data: kosData }, { data: pembayaranData }, { data: photoData }, { data: varianData }] = await Promise.all([
       GetKosById(params.id, true),
       GetKosPembayaran(params.id),
       GetKosPhotos(params.id),
+      GetKosVarians(params.id),
     ]);
 
     if (kosData) {
@@ -186,6 +237,14 @@ export default function OwnerEditKosPage() {
         nominal_pembayaran: pembayaranData?.nominal_pembayaran ? String(pembayaranData.nominal_pembayaran) : "",
         fasilitas: kosData.fasilitas,
       });
+      setVarians(varianData.map((item) => ({
+        id: item.id,
+        kos_id: item.kos_id,
+        nama_varian: item.nama_varian,
+        harga: String(item.harga),
+        fasilitas: item.fasilitas,
+        urutan: item.urutan,
+      })));
     }
 
     setCurrentPhotos(photoData);
@@ -201,7 +260,7 @@ export default function OwnerEditKosPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h1 className="text-2xl font-semibold text-slate-900">Edit Kos</h1>
-                <p className="mt-2 text-sm text-slate-500">Perbarui data kos, ganti cover, dan kelola foto detail dari sini.</p>
+                <p className="mt-2 text-sm text-slate-500">Perbarui data kos, varian kamar, cover, dan foto detail dari sini.</p>
               </div>
               <button type="button" onClick={() => router.push("/Owner/Dashboard")} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
                 Kembali
@@ -235,7 +294,7 @@ export default function OwnerEditKosPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-slate-700">Harga / Bulan</label>
+                    <label className="text-sm font-medium text-slate-700">Harga Dasar / Bulan</label>
                     <input value={form.harga} onChange={(e) => handleChange("harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
                   </div>
                   <div>
@@ -274,7 +333,7 @@ export default function OwnerEditKosPage() {
                     <input value={form.alamat} onChange={(e) => handleChange("alamat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
                   </div>
                   <div className="col-span-2">
-                    <label className="text-sm font-medium text-slate-700">Fasilitas</label>
+                    <label className="text-sm font-medium text-slate-700">Fasilitas Umum</label>
                     <div className="mt-3 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
                       {fasilitasOptions.map((item) => (
                         <label key={item} className="flex items-center gap-2 text-sm text-slate-700">
@@ -284,7 +343,46 @@ export default function OwnerEditKosPage() {
                       ))}
                     </div>
                   </div>
-
+                  <div className="col-span-2 rounded-2xl border border-slate-200 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-sm font-semibold text-slate-900">Varian Kamar</h2>
+                        <p className="mt-1 text-sm text-slate-500">Atur pilihan kamar kalau satu tempat punya harga atau fasilitas yang berbeda.</p>
+                      </div>
+                      <button type="button" onClick={addVarian} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:cursor-pointer hover:bg-slate-50">
+                        + Tambah Varian
+                      </button>
+                    </div>
+                    <div className="mt-4 space-y-4">
+                      {varians.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-sm text-slate-500">Belum ada varian. Kalau semua kamar sama, bagian ini boleh dibiarkan kosong.</div>}
+                      {varians.map((varian, index) => (
+                        <div key={`${varian.nama_varian}-${index}`} className="rounded-xl border border-slate-200 p-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <h3 className="text-sm font-semibold text-slate-900">Varian {index + 1}</h3>
+                            <button type="button" onClick={() => removeVarian(index)} className="text-sm font-medium text-red-600 hover:cursor-pointer">Hapus</button>
+                          </div>
+                          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Nama Varian</label>
+                              <input value={varian.nama_varian} onChange={(e) => handleVarianChange(index, "nama_varian", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Harga Varian</label>
+                              <input value={varian.harga} onChange={(e) => handleVarianChange(index, "harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
+                            </div>
+                          </div>
+                          <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
+                            {fasilitasOptions.map((item) => (
+                              <label key={`${item}-${index}`} className="flex items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" checked={varian.fasilitas.includes(item)} onChange={() => handleVarianFasilitasChange(index, item)} className="h-4 w-4 accent-[#00885D]" />
+                                <span>{item}</span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                   <div className="col-span-2 rounded-2xl border border-slate-200 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
@@ -292,13 +390,12 @@ export default function OwnerEditKosPage() {
                         <p className="mt-1 text-sm text-slate-500">Bisa tetap dipakai, diganti dengan cover baru, atau dihapus.</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => { setCoverAction("keep"); setCoverFile(null); }} className={`rounded-lg px-3 py-2 text-sm hover:cursor-pointer ${coverAction === "keep" ? "bg-emerald-50 text-[#00885D]" : "border border-slate-200 text-slate-600"}`}>Pakai yang sekarang</button>
+                        <button type="button" onClick={() => { setCoverAction("keep"); setCoverFile(null); }} className={`rounded-lg px-3 py-2 text-sm hover:cursor-pointer ${coverAction === "keep" ? "bg-emerald-50 text-[#00885D]" : "border border-slate-200 text-slate-600"}`}>Pakai yang sekarang</button>
                         <button type="button" onClick={() => setCoverAction("remove")} className={`rounded-lg px-3 py-2 text-sm hover:cursor-pointer ${coverAction === "remove" ? "bg-red-50 text-red-600" : "border border-slate-200 text-slate-600"}`}>Hapus cover</button>
                       </div>
                     </div>
                     <input type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0] ?? null; setCoverFile(file); setCoverAction(file ? "replace" : "keep"); }} className="mt-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
                   </div>
-
                   <div className="col-span-2 rounded-2xl border border-slate-200 p-4">
                     <h2 className="text-sm font-semibold text-slate-900">Foto Detail Saat Ini</h2>
                     <p className="mt-1 text-sm text-slate-500">Klik hapus pada foto yang ingin dibuang dari detail kos.</p>
@@ -318,13 +415,11 @@ export default function OwnerEditKosPage() {
                       }) : <div className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500">Belum ada foto detail tersimpan.</div>}
                     </div>
                   </div>
-
                   <div className="col-span-2">
                     <label className="text-sm font-medium text-slate-700">Tambah Foto Detail Baru</label>
                     <input type="file" accept="image/*" multiple onChange={(e) => setNewDetailImages(Array.from(e.target.files ?? []))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
                   </div>
                 </div>
-
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <button type="submit" disabled={isSaving} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:cursor-pointer hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                     {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
@@ -333,7 +428,6 @@ export default function OwnerEditKosPage() {
                     Batal
                   </button>
                 </div>
-
                 {message && <p className={`mt-4 rounded-xl px-4 py-3 text-sm ${status === "success" ? "bg-emerald-50 text-[#00885D]" : "bg-red-50 text-red-600"}`}>{message}</p>}
               </form>
 
@@ -348,13 +442,22 @@ export default function OwnerEditKosPage() {
                     <h3 className="mt-3 text-lg font-semibold text-slate-900">{form.nama_kos || "Nama kos akan muncul di sini"}</h3>
                     <p className="mt-1 text-sm text-slate-500">{form.jarak_kampus || "Jarak kampus"}</p>
                     <p className="mt-1 text-sm text-slate-500">{form.alamat || "Alamat lengkap kos"}</p>
-                    <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas belum dipilih"}</p>
-                    <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} • ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
-                    <p className="mt-3 font-bold text-[#00885D]">{form.harga ? `Rp ${Number(form.harga).toLocaleString("id-ID")}/bulan` : "Harga belum diisi"}</p>
+                    <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas umum belum dipilih"}</p>
+                    <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} - ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
+                    <p className="mt-3 font-bold text-[#00885D]">{displayHargaMin > 0 ? (displayHargaMin !== displayHargaMax ? `Rp ${displayHargaMin.toLocaleString("id-ID")} - Rp ${displayHargaMax.toLocaleString("id-ID")}/bulan` : `Rp ${displayHargaMin.toLocaleString("id-ID")}/bulan`) : "Harga belum diisi"}</p>
                     {currentPembayaran?.tanggal_jatuh_tempo && <p className="mt-2 text-xs text-slate-500">Jatuh tempo saat ini: {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(currentPembayaran.tanggal_jatuh_tempo))}</p>}
+                    {varians.length > 0 && (
+                      <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+                        {varians.map((item, index) => (
+                          <div key={`${item.nama_varian}-${index}`} className="text-sm text-slate-600">
+                            <p className="font-medium text-slate-900">{item.nama_varian || `Varian ${index + 1}`}</p>
+                            <p>{item.harga ? `Rp ${Number(item.harga).toLocaleString("id-ID")}` : "Harga belum diisi"}{item.fasilitas.length > 0 ? ` - ${item.fasilitas.join(", ")}` : ""}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-
                 <div className="mt-5">
                   <h3 className="text-sm font-medium text-slate-700">Foto Detail Tersisa</h3>
                   <div className="mt-3 grid grid-cols-2 gap-3">
@@ -366,7 +469,6 @@ export default function OwnerEditKosPage() {
                     {visibleCurrentPhotos.length === 0 && <div className="col-span-2 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500">Tidak ada foto detail tersisa.</div>}
                   </div>
                 </div>
-
                 <div className="mt-5">
                   <h3 className="text-sm font-medium text-slate-700">Foto Detail Baru</h3>
                   <div className="mt-3 grid grid-cols-2 gap-3">

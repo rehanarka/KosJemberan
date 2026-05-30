@@ -20,6 +20,19 @@ create index if not exists kos_kategori_idx on public.kos(kategori_kos);
 create index if not exists kos_kecamatan_idx on public.kos(kecamatan);
 create index if not exists kos_kampus_terdekat_idx on public.kos(kampus_terdekat);
 
+create table if not exists public.kos_varian (
+  id uuid primary key default gen_random_uuid(),
+  kos_id uuid not null references public.kos(id) on delete cascade,
+  nama_varian text not null,
+  harga integer not null check (harga > 0),
+  fasilitas text[] default '{}',
+  urutan integer default 1,
+  created_at timestamp with time zone default now()
+);
+
+create index if not exists kos_varian_kos_id_idx on public.kos_varian(kos_id);
+create index if not exists kos_varian_harga_idx on public.kos_varian(harga);
+
 insert into public.kos (
   nama_kos,
   kategori_kos,

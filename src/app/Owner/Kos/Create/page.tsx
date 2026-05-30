@@ -1,14 +1,18 @@
 "use client";
 
-import { KosForm, TambahKos } from "@/app/services/kos";
+import { KosForm, KosVarian, TambahKos } from "@/app/services/kos";
 import OwnerSidebar from "@/components/ownerSidebar";
 import { useMemo, useState } from "react";
 
 const fasilitasOptions = ["WiFi", "Kamar Mandi Dalam", "Parkir Mobil", "Lemari", "Meja Belajar", "Bebas Jam Malam", "Free Listrik", "Pet Friendly", "Dapur Pribadi", "Balcon Pribadi", "Kamar Mandi Luar", "AC", "Kipas Angin", "TV", "Mesin Cuci"];
 
-type CreateKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran"> & {
+type CreateKosFormState = Omit<KosForm, "harga" | "nominal_pembayaran" | "varian_kamar"> & {
   harga: string;
   nominal_pembayaran: string;
+};
+
+type VarianFormState = Omit<KosVarian, "harga"> & {
+  harga: string;
 };
 
 const initialForm: CreateKosFormState = {
@@ -22,8 +26,14 @@ const initialForm: CreateKosFormState = {
   kontak_pemilik: "",
   tipe_pembayaran: "Bulanan",
   nominal_pembayaran: "",
-  fasilitas: [] as string[],
+  fasilitas: [],
 };
+
+const createInitialVarian = (): VarianFormState => ({
+  nama_varian: "",
+  harga: "",
+  fasilitas: [],
+});
 
 export default function OwnerCreateKosPage() {
   const [status, setStatus] = useState<"success" | "error" | "">("");
@@ -32,9 +42,13 @@ export default function OwnerCreateKosPage() {
   const [form, setForm] = useState(initialForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [detailImages, setDetailImages] = useState<File[]>([]);
+  const [varians, setVarians] = useState<VarianFormState[]>([]);
 
   const previewUrl = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : "", [imageFile]);
   const detailPreviewUrls = useMemo(() => detailImages.map((file) => URL.createObjectURL(file)), [detailImages]);
+  const variantHargaList = varians.map((item) => Number(item.harga || 0)).filter((item) => item > 0);
+  const displayHargaMin = variantHargaList.length > 0 ? Math.min(...variantHargaList) : Number(form.harga || 0);
+  const displayHargaMax = variantHargaList.length > 0 ? Math.max(...variantHargaList) : Number(form.harga || 0);
 
   const handleChange = (field: keyof typeof initialForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -47,10 +61,30 @@ export default function OwnerCreateKosPage() {
     }));
   };
 
+  const addVarian = () => {
+    setVarians((prev) => [...prev, createInitialVarian()]);
+  };
+
+  const removeVarian = (index: number) => {
+    setVarians((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const handleVarianChange = (index: number, field: keyof VarianFormState, value: string) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
+  };
+
+  const handleVarianFasilitasChange = (index: number, value: string) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? {
+      ...item,
+      fasilitas: item.fasilitas.includes(value) ? item.fasilitas.filter((fasilitas) => fasilitas !== value) : [...item.fasilitas, value],
+    } : item));
+  };
+
   const resetForm = (clearFeedback = true) => {
     setForm(initialForm);
     setImageFile(null);
     setDetailImages([]);
+    setVarians([]);
     if (clearFeedback) {
       setStatus("");
       setMessage("");
@@ -73,39 +107,21 @@ export default function OwnerCreateKosPage() {
       return;
     }
 
-    if (!form.harga) {
+    if (!form.harga && varians.length === 0) {
       setStatus("error");
-      setMessage("Harga tidak boleh kosong.");
+      setMessage("Harga tidak boleh kosong kalau belum ada varian kamar.");
       return;
     }
 
-    if (!form.alamat) {
+    if (!form.alamat || !form.jarak_kampus || !form.kampus_terdekat || !form.kecamatan || !form.kontak_pemilik) {
       setStatus("error");
-      setMessage("Alamat tidak boleh kosong.");
+      setMessage("Alamat, jarak kampus, kampus terdekat, kecamatan, dan nomor pemilik wajib diisi.");
       return;
     }
 
-    if (!form.jarak_kampus) {
+    if (varians.some((item) => !item.nama_varian.trim() || !item.harga)) {
       setStatus("error");
-      setMessage("Jarak kampus tidak boleh kosong.");
-      return;
-    }
-
-    if (!form.kampus_terdekat) {
-      setStatus("error");
-      setMessage("Kampus terdekat tidak boleh kosong.");
-      return;
-    }
-
-    if (!form.kecamatan) {
-      setStatus("error");
-      setMessage("Kecamatan tidak boleh kosong.");
-      return;
-    }
-
-    if (!form.kontak_pemilik){
-      setStatus("error");
-      setMessage("Nomor HP Pemilik tidak boleh kosong.");
+      setMessage("Semua varian kamar harus punya nama dan harga.");
       return;
     }
 
@@ -119,7 +135,16 @@ export default function OwnerCreateKosPage() {
     setStatus("");
     setMessage("");
 
-    const { error } = await TambahKos({ ...form, harga: Number(form.harga), nominal_pembayaran: form.tipe_pembayaran === "Trial" ? 0 : Number(form.nominal_pembayaran) }, imageFile, detailImages);
+    const { error } = await TambahKos({
+      ...form,
+      harga: Number(form.harga || 0),
+      nominal_pembayaran: form.tipe_pembayaran === "Trial" ? 0 : Number(form.nominal_pembayaran),
+      varian_kamar: varians.map((item) => ({
+        nama_varian: item.nama_varian,
+        harga: Number(item.harga),
+        fasilitas: item.fasilitas,
+      })),
+    }, imageFile, detailImages);
 
     if (error) {
       setStatus("error");
@@ -159,8 +184,9 @@ export default function OwnerCreateKosPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-slate-700">Harga / Bulan</label>
+                  <label className="text-sm font-medium text-slate-700">Harga Dasar / Bulan</label>
                   <input value={form.harga} onChange={(e) => handleChange("harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="750000" />
+                  <p className="mt-2 text-xs text-slate-500">Kalau ada varian kamar, card publik akan otomatis pakai range harga varian.</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Jarak Kampus</label>
@@ -206,8 +232,8 @@ export default function OwnerCreateKosPage() {
                   <input value={form.alamat} onChange={(e) => handleChange("alamat", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Jalan Jawa No. 12, Sumbersari, Jember" />
                 </div>
                 <div className="col-span-2">
-                  <label className="text-sm font-medium text-slate-700">Fasilitas</label>
-                  <div className="mt-3 grid gap-3 rounded-xl border text-xs border-slate-200 p-4 grid-cols-2 sm:grid-cols-3">
+                  <label className="text-sm font-medium text-slate-700">Fasilitas Umum</label>
+                  <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4 text-xs sm:grid-cols-3">
                     {fasilitasOptions.map((item) => (
                       <label key={item} className="flex items-center gap-2 text-sm text-slate-700">
                         <input type="checkbox" checked={form.fasilitas.includes(item)} onChange={() => handleFasilitasChange(item)} className="h-4 w-4 accent-[#00885D]" />
@@ -216,9 +242,49 @@ export default function OwnerCreateKosPage() {
                     ))}
                   </div>
                 </div>
+                <div className="col-span-2 rounded-2xl border border-slate-200 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-slate-900">Varian Kamar</h2>
+                      <p className="mt-1 text-sm text-slate-500">Tambahkan kalau satu tempat punya beberapa pilihan kamar dengan harga atau fasilitas berbeda.</p>
+                    </div>
+                    <button type="button" onClick={addVarian} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:cursor-pointer hover:bg-slate-50">
+                      + Tambah Varian
+                    </button>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {varians.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-sm text-slate-500">Belum ada varian. Kalau semua kamar sama, bagian ini boleh dibiarkan kosong.</div>}
+                    {varians.map((varian, index) => (
+                      <div key={`${varian.nama_varian}-${index}`} className="rounded-xl border border-slate-200 p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <h3 className="text-sm font-semibold text-slate-900">Varian {index + 1}</h3>
+                          <button type="button" onClick={() => removeVarian(index)} className="text-sm font-medium text-red-600 hover:cursor-pointer">Hapus</button>
+                        </div>
+                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Nama Varian</label>
+                            <input value={varian.nama_varian} onChange={(e) => handleVarianChange(index, "nama_varian", e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="Contoh: Kamar AC" />
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Harga Varian</label>
+                            <input value={varian.harga} onChange={(e) => handleVarianChange(index, "harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" placeholder="1000000" />
+                          </div>
+                        </div>
+                        <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
+                          {fasilitasOptions.map((item) => (
+                            <label key={`${item}-${index}`} className="flex items-center gap-2 text-sm text-slate-700">
+                              <input type="checkbox" checked={varian.fasilitas.includes(item)} onChange={() => handleVarianFasilitasChange(index, item)} className="h-4 w-4 accent-[#00885D]" />
+                              <span>{item}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <button type="submit" disabled={isLoading} className="rounded-xl hover:cursor-pointer bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={isLoading} className="rounded-xl bg-[#00885D] px-5 py-3 text-sm font-semibold text-white transition hover:cursor-pointer hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                   {isLoading ? "Menyimpan..." : "Simpan Kos"}
                 </button>
                 <button type="button" onClick={() => resetForm()} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:cursor-pointer hover:bg-slate-50">
@@ -238,9 +304,19 @@ export default function OwnerCreateKosPage() {
                   <h3 className="mt-3 text-lg font-semibold text-slate-900">{form.nama_kos || "Nama kos akan muncul di sini"}</h3>
                   <p className="mt-1 text-sm text-slate-500">{form.jarak_kampus || "Jarak kampus"}</p>
                   <p className="mt-1 text-sm text-slate-500">{form.alamat || "Alamat lengkap kos"}</p>
-                  <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas belum dipilih"}</p>
-                  <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} • ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
-                  <p className="mt-3 font-bold text-[#00885D]">{form.harga ? `Rp ${Number(form.harga).toLocaleString("id-ID")}/bulan` : "Harga belum diisi"}</p>
+                  <p className="mt-2 text-sm text-slate-500">{form.fasilitas.length > 0 ? form.fasilitas.join(", ") : "Fasilitas umum belum dipilih"}</p>
+                  <p className="mt-2 text-sm text-slate-500">{form.tipe_pembayaran ? `${form.tipe_pembayaran} - ${form.nominal_pembayaran ? `Rp ${Number(form.nominal_pembayaran).toLocaleString("id-ID")}` : "Nominal belum diisi"}` : "Biaya tayang belum diatur"}</p>
+                  <p className="mt-3 font-bold text-[#00885D]">{displayHargaMin > 0 ? (displayHargaMin !== displayHargaMax ? `Rp ${displayHargaMin.toLocaleString("id-ID")} - Rp ${displayHargaMax.toLocaleString("id-ID")}/bulan` : `Rp ${displayHargaMin.toLocaleString("id-ID")}/bulan`) : "Harga belum diisi"}</p>
+                  {varians.length > 0 && (
+                    <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+                      {varians.map((item, index) => (
+                        <div key={`${item.nama_varian}-${index}`} className="text-sm text-slate-600">
+                          <p className="font-medium text-slate-900">{item.nama_varian || `Varian ${index + 1}`}</p>
+                          <p>{item.harga ? `Rp ${Number(item.harga).toLocaleString("id-ID")}` : "Harga belum diisi"}{item.fasilitas.length > 0 ? ` - ${item.fasilitas.join(", ")}` : ""}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="mt-4">

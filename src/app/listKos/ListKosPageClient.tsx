@@ -22,6 +22,14 @@ function formatHarga(value: number) {
   return `${value / 1000}K`;
 }
 
+function formatHargaKos(harga: number, hargaMin?: number, hargaMax?: number) {
+  if (hargaMin && hargaMax && hargaMin !== hargaMax) {
+    return `Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")}/bulan`;
+  }
+
+  return `Rp ${harga.toLocaleString("id-ID")}/bulan`;
+}
+
 function normalizeSearch(text: string) {
   return text
     .toLowerCase()
@@ -185,7 +193,7 @@ export default function ListKosPageClient({
                       <h2 className="mt-3 text-lg font-semibold leading-6 text-slate-900">{kos.nama_kos}</h2>
                       <p className="mt-1 text-sm font-semibold text-slate-500">{kos.jarak_kampus}</p>
                       <p className="mt-1 text-xs text-slate-500">{kos.alamat}</p>
-                      <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+                      <p className="mt-3 font-bold text-[#00885D]">{formatHargaKos(kos.harga, kos.harga_min, kos.harga_max)}</p>
                     </div>
                   </Link>
                 </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { GetKos, GetKosById, GetKosPhotos, KosItem, KosPhoto } from "@/app/services/kos";
+import { GetKos, GetKosById, GetKosPhotos, GetKosVarians, KosItem, KosPhoto, KosVarian } from "@/app/services/kos";
 import Footer from "@/components/footer";
 import HeaderInner from "@/components/headerInner";
 import DetailKosView from "@/components/view/detailKos";
@@ -8,10 +8,19 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+function formatHargaKos(harga: number, hargaMin?: number, hargaMax?: number) {
+  if (hargaMin && hargaMax && hargaMin !== hargaMax) {
+    return `Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")}/bulan`;
+  }
+
+  return `Rp ${harga.toLocaleString("id-ID")}/bulan`;
+}
+
 export default function KosDetailPage() {
   const params = useParams<{ id: string }>();
   const [kos, setKos] = useState<KosItem | null>(null);
   const [photos, setPhotos] = useState<KosPhoto[]>([]);
+  const [varians, setVarians] = useState<KosVarian[]>([]);
   const [similarKos, setSimilarKos] = useState<KosItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -20,18 +29,21 @@ export default function KosDetailPage() {
     const loadKos = async () => {
       if (!params?.id) return;
 
-      const [{ data: kosData, error: kosError }, { data: photoData, error: photoError }, { data: allKos, error: allKosError }] = await Promise.all([
+      const [{ data: kosData, error: kosError }, { data: photoData, error: photoError }, { data: allKos, error: allKosError }, { data: varianData, error: varianError }] = await Promise.all([
         GetKosById(params.id),
         GetKosPhotos(params.id),
         GetKos(),
+        GetKosVarians(params.id),
       ]);
 
       if (kosError) setMessage(kosError.message || "Data kos gagal dimuat.");
       if (photoError) setMessage(photoError.message || "Foto kos gagal dimuat.");
       if (allKosError) setMessage(allKosError.message || "Daftar kos serupa gagal dimuat.");
+      if (varianError) setMessage(varianError.message || "Varian kamar gagal dimuat.");
 
       setKos(kosData);
       setPhotos(photoData);
+      setVarians(varianData);
       if (kosData) {
         const similar = allKos.filter((item) => item.id !== kosData.id && (item.kecamatan === kosData.kecamatan || item.kategori_kos === kosData.kategori_kos)).slice(0, 3);
         setSimilarKos(similar);
@@ -75,7 +87,7 @@ export default function KosDetailPage() {
             </div>
           </div>
         ) : kos ? (
-          <DetailKosView kos={kos} photos={photos} />
+          <DetailKosView kos={kos} photos={photos} varians={varians} />
         ) : (
           <div className="rounded-3xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
             <h1 className="text-xl font-semibold text-slate-900">Kos tidak ditemukan</h1>
@@ -105,7 +117,7 @@ export default function KosDetailPage() {
                     </div>
                     <h3 className="mt-3 text-lg font-semibold text-slate-900">{item.nama_kos}</h3>
                     <p className="mt-1 text-sm text-slate-500">{item.jarak_kampus}</p>
-                    <p className="mt-3 font-bold text-[#00885D]">Rp {item.harga.toLocaleString("id-ID")}/bulan</p>
+                    <p className="mt-3 font-bold text-[#00885D]">{formatHargaKos(item.harga, item.harga_min, item.harga_max)}</p>
                   </div>
                 </Link>
               ))}

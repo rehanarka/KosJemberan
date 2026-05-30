@@ -1,6 +1,6 @@
 "use client";
 
-import { GetSaveKosStatus, KosItem, KosPhoto, ToggleSaveKos } from "@/app/services/kos";
+import { GetSaveKosStatus, KosItem, KosPhoto, KosVarian, ToggleSaveKos } from "@/app/services/kos";
 import ModalConfirm from "@/components/PopUp/Confirm&Batal";
 import { Heart } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,9 +10,10 @@ import { AnimatePresence, motion } from "motion/react";
 type DetailKosViewProps = {
   kos: KosItem;
   photos: KosPhoto[];
+  varians: KosVarian[];
 };
 
-export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
+export default function DetailKosView({ kos, photos, varians }: DetailKosViewProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaveLoading, setIsSaveLoading] = useState(false);
@@ -64,6 +65,10 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
     router.push(`/Auth/Login?redirect=${encodeURIComponent(pathname)}`);
   };
 
+  const hargaUtama = kos.harga_min && kos.harga_max && kos.harga_min !== kos.harga_max
+    ? `Rp ${kos.harga_min.toLocaleString("id-ID")} - Rp ${kos.harga_max.toLocaleString("id-ID")}/bulan`
+    : `Rp ${kos.harga.toLocaleString("id-ID")}/bulan`;
+
   return (
     <>
     <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -105,7 +110,7 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
         </div>
         <div className="rounded-2xl bg-slate-50 p-4">
           <p className="text-sm text-slate-500">Harga Sewa</p>
-          <p className="mt-1 text-xl font-bold text-[#00885D] sm:text-2xl">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+          <p className="mt-1 text-xl font-bold text-[#00885D] sm:text-2xl">{hargaUtama}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 p-4">
@@ -125,6 +130,28 @@ export default function DetailKosView({ kos, photos }: DetailKosViewProps) {
             )) : <p className="text-sm text-slate-500">Fasilitas belum tersedia.</p>}
           </div>
         </div>
+        {varians.length > 0 && (
+          <div className="rounded-2xl border border-slate-200 p-4">
+            <p className="text-sm text-slate-500">Varian Kamar</p>
+            <div className="mt-3 space-y-3">
+              {varians.map((varian, index) => (
+                <div key={varian.id ?? `${varian.nama_varian}-${index}`} className="rounded-xl bg-slate-50 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">{varian.nama_varian}</p>
+                      <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {varian.harga.toLocaleString("id-ID")}/bulan</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {varian.fasilitas.length > 0 ? varian.fasilitas.map((item) => (
+                      <span key={`${varian.id ?? index}-${item}`} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{item}</span>
+                    )) : <p className="text-sm text-slate-500">Fasilitas varian belum diatur.</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="rounded-2xl border border-slate-200 p-4">
           <p className="text-sm text-slate-500">Area</p>
           <p className="mt-1 font-semibold text-slate-900">{kos.kecamatan}, Jember</p>

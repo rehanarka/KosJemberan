@@ -20,6 +20,14 @@ function normalizeSearch(text: string) {
     .trim();
 }
 
+function formatHargaKos(harga: number, hargaMin?: number, hargaMax?: number) {
+  if (hargaMin && hargaMax && hargaMin !== hargaMax) {
+    return `Rp ${hargaMin.toLocaleString("id-ID")} - Rp ${hargaMax.toLocaleString("id-ID")}/bulan`;
+  }
+
+  return `Rp ${harga.toLocaleString("id-ID")}/bulan`;
+}
+
 export default function KosCards({ activeFilter, searchValue = "", kosList = [] }: KosCardsProps) {
   const normalizedSearch = normalizeSearch(searchValue);
 
@@ -48,7 +56,7 @@ export default function KosCards({ activeFilter, searchValue = "", kosList = [] 
             <h2 className="mt-3 text-base font-semibold leading-6 text-slate-900 sm:text-lg">{kos.nama_kos}</h2>
             <p className="mt-1 text-sm text-slate-500">{kos.jarak_kampus}</p>
             <p className="mt-2 text-sm text-slate-600">{kos.fasilitas.length > 0 ? kos.fasilitas.slice(0, 3).join(", ") : "Kamar nyaman, akses mudah, dan cocok untuk mahasiswa."}</p>
-            <p className="mt-3 font-bold text-[#00885D]">Rp {kos.harga.toLocaleString("id-ID")}/bulan</p>
+            <p className="mt-3 font-bold text-[#00885D]">{formatHargaKos(kos.harga, kos.harga_min, kos.harga_max)}</p>
             <Link href={`/Kos/Detail/${kos.id}`} className="mt-4 block w-full rounded-xl bg-[#00885D] py-2.5 text-center text-sm font-medium text-white hover:cursor-pointer hover:bg-green-700">Lihat Detail</Link>
           </div>
         </div>

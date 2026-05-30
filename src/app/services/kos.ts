@@ -7,6 +7,8 @@ export type KosItem = {
   nama_kos: string;
   kategori_kos: string;
   harga: number;
+  harga_min?: number;
+  harga_max?: number;
   jarak_kampus: string;
   alamat: string;
   kampus_terdekat: string;
@@ -19,6 +21,15 @@ export type KosItem = {
 
 export type TipePembayaran = "Bulanan" | "Tahunan" | "DP" | "Trial" | "Lainnya";
 
+export type KosVarian = {
+  id?: string;
+  kos_id?: string;
+  nama_varian: string;
+  harga: number;
+  fasilitas: string[];
+  urutan?: number | null;
+};
+
 export type KosForm = {
   nama_kos: string;
   kategori_kos: string;
@@ -29,6 +40,7 @@ export type KosForm = {
   kecamatan: string;
   kontak_pemilik: string;
   fasilitas: string[];
+  varian_kamar?: KosVarian[];
   tipe_pembayaran: TipePembayaran;
   nominal_pembayaran: number;
 };
@@ -150,6 +162,25 @@ const getNextDueDate = (tipePembayaran: string, baseDate = new Date()) => {
   return dueDate;
 };
 
+const sortVarians = (varians: KosVarian[]) => [...varians].sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0));
+const getHargaDisplay = (harga: number, varians: KosVarian[] = []) => {
+  if (varians.length === 0) {
+    return { harga, harga_min: harga, harga_max: harga };
+  }
+
+  const hargaList = varians.map((item) => Number(item.harga ?? 0)).filter((item) => item > 0);
+
+  if (hargaList.length === 0) {
+    return { harga, harga_min: harga, harga_max: harga };
+  }
+
+  return {
+    harga: Math.min(...hargaList),
+    harga_min: Math.min(...hargaList),
+    harga_max: Math.max(...hargaList),
+  };
+};
+
 const buildPembayaranPayload = (kos: KosForm, baseDate = new Date()) => {
   let dueDate: Date | null = null;
   let periodeLabel = "Pembayaran aktif";
@@ -179,6 +210,65 @@ const buildPembayaranPayload = (kos: KosForm, baseDate = new Date()) => {
   };
 };
 
+const normalizeVarians = (varians: KosVarian[] = []) =>
+  varians
+    .map((item, index) => ({
+      ...item,
+      nama_varian: item.nama_varian.trim(),
+      harga: Number(item.harga ?? 0),
+      fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+      urutan: index + 1,
+    }))
+    .filter((item) => item.nama_varian !== "" && item.harga > 0);
+
+const buildKosPayload = (kos: KosForm) => {
+  const normalizedVarians = normalizeVarians(kos.varian_kamar);
+  const hargaDisplay = getHargaDisplay(kos.harga, normalizedVarians);
+
+  return {
+    normalizedVarians,
+    kosPayload: {
+      nama_kos: kos.nama_kos,
+      kategori_kos: kos.kategori_kos,
+      harga: hargaDisplay.harga,
+      jarak_kampus: kos.jarak_kampus,
+      alamat: kos.alamat,
+      kampus_terdekat: kos.kampus_terdekat,
+      kecamatan: kos.kecamatan,
+      fasilitas: kos.fasilitas,
+      kontak_pemilik: `https://wa.me/${kos.kontak_pemilik}`,
+    },
+  };
+};
+
+const syncKosVarians = async (supabase: ReturnType<typeof createClient>, kosId: string, varians: KosVarian[]) => {
+  const { error: deleteError } = await supabase.from("kos_varian").delete().eq("kos_id", kosId);
+
+  if (deleteError) {
+    return { error: { ...deleteError, message: `Hapus varian lama gagal: ${deleteError.message}` } };
+  }
+
+  if (varians.length === 0) {
+    return { error: null };
+  }
+
+  const rows = varians.map((item, index) => ({
+    kos_id: kosId,
+    nama_varian: item.nama_varian,
+    harga: item.harga,
+    fasilitas: item.fasilitas,
+    urutan: item.urutan ?? index + 1,
+  }));
+
+  const { error: insertError } = await supabase.from("kos_varian").insert(rows);
+
+  if (insertError) {
+    return { error: { ...insertError, message: `Simpan varian kamar gagal: ${insertError.message}` } };
+  }
+
+  return { error: null };
+};
+
 const mapKosPembayaranItem = (item: any): KosPembayaranItem => ({
   id: String(item.id),
   kos_id: String(item.kos_id ?? ""),
@@ -192,6 +282,15 @@ const mapKosPembayaranItem = (item: any): KosPembayaranItem => ({
   created_at: item.created_at ?? null,
 });
 
+const mapKosVarianItem = (item: any): KosVarian => ({
+  id: item.id ? String(item.id) : undefined,
+  kos_id: item.kos_id ? String(item.kos_id) : undefined,
+  nama_varian: item.nama_varian ?? "",
+  harga: Number(item.harga ?? 0),
+  fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+  urutan: item.urutan ?? null,
+});
+
 const deleteKosImage = async (supabase: ReturnType<typeof createClient>, publicUrl: string) => {
   const filePath = extractStoragePath(publicUrl);
   if (!filePath) {
@@ -202,22 +301,29 @@ const deleteKosImage = async (supabase: ReturnType<typeof createClient>, publicU
   return { error };
 };
 
-const mapKosItem = (item: any): KosItem => ({
-  id: String(item.id),
-  pemilik_id: item.pemilik_id ?? null,
-  status_listing: item.status_listing ?? "aktif",
-  nama_kos: item.nama_kos ?? "",
-  kategori_kos: item.kategori_kos ?? "",
-  harga: Number(item.harga ?? 0),
-  jarak_kampus: item.jarak_kampus ?? "",
-  alamat: item.alamat ?? "",
-  kampus_terdekat: item.kampus_terdekat ?? "",
-  kecamatan: item.kecamatan ?? "",
-  fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
-  image: item.image_url || "",
-  kontak_pemilik: item.kontak_pemilik,
-  created_at: item.created_at ?? null,
-});
+const mapKosItem = (item: any): KosItem => {
+  const varians = Array.isArray(item.kos_varian) ? sortVarians(item.kos_varian.map(mapKosVarianItem)) : [];
+  const hargaDisplay = getHargaDisplay(Number(item.harga ?? 0), varians);
+
+  return {
+    id: String(item.id),
+    pemilik_id: item.pemilik_id ?? null,
+    status_listing: item.status_listing ?? "aktif",
+    nama_kos: item.nama_kos ?? "",
+    kategori_kos: item.kategori_kos ?? "",
+    harga: hargaDisplay.harga,
+    harga_min: hargaDisplay.harga_min,
+    harga_max: hargaDisplay.harga_max,
+    jarak_kampus: item.jarak_kampus ?? "",
+    alamat: item.alamat ?? "",
+    kampus_terdekat: item.kampus_terdekat ?? "",
+    kecamatan: item.kecamatan ?? "",
+    fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+    image: item.image_url || "",
+    kontak_pemilik: item.kontak_pemilik,
+    created_at: item.created_at ?? null,
+  };
+};
 
 const mapOwnerReportItem = (item: any): OwnerReportItem => ({
   id: String(item.id),
@@ -236,7 +342,7 @@ const mapOwnerReportItem = (item: any): OwnerReportItem => ({
 
 export async function GetKos() {
   const supabase = createClient();
-  const { data, error } = await supabase.from("kos").select("*").eq("status_listing", "aktif").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("kos").select("*, kos_varian(*)").eq("status_listing", "aktif").order("created_at", { ascending: false });
 
   if (error) {
     return { data: [], error };
@@ -247,7 +353,7 @@ export async function GetKos() {
 
 export async function GetOwnerKos() {
   const supabase = createClient();
-  const { data, error } = await supabase.from("kos").select("*").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("kos").select("*, kos_varian(*)").order("created_at", { ascending: false });
 
   if (error) {
     return { data: [], error };
@@ -272,7 +378,7 @@ export async function GetOwnerLaporan() {
 
 export async function GetKosById(kosId: string, includeInactive = false) {
   const supabase = createClient();
-  let query = supabase.from("kos").select("*").eq("id", kosId);
+  let query = supabase.from("kos").select("*, kos_varian(*)").eq("id", kosId);
 
   if (!includeInactive) {
     query = query.eq("status_listing", "aktif");
@@ -285,6 +391,17 @@ export async function GetKosById(kosId: string, includeInactive = false) {
   }
 
   return { data: data ? mapKosItem(data) : null, error: null };
+}
+
+export async function GetKosVarians(kosId: string) {
+  const supabase = createClient();
+  const { data, error } = await supabase.from("kos_varian").select("*").eq("kos_id", kosId).order("urutan", { ascending: true });
+
+  if (error) {
+    return { data: [], error };
+  }
+
+  return { data: (data ?? []).map(mapKosVarianItem), error: null };
 }
 
 export async function GetKosPembayaran(kosId: string) {
@@ -320,6 +437,7 @@ export async function GetKosPhotos(kosId: string) {
 
 export async function TambahKos(kos: KosForm, imageFile: File | null, detailImages: File[] = []) {
   const supabase = createClient();
+  const { normalizedVarians, kosPayload } = buildKosPayload(kos);
 
   if (!imageFile) {
     return { error: { message: "Gambar wajib diupload" } };
@@ -336,20 +454,17 @@ export async function TambahKos(kos: KosForm, imageFile: File | null, detailImag
   }
 
   const { data: insertedKos, error } = await supabase.from("kos").insert({
-    nama_kos: kos.nama_kos,
-    kategori_kos: kos.kategori_kos,
-    harga: kos.harga,
-    jarak_kampus: kos.jarak_kampus,
-    alamat: kos.alamat,
-    kampus_terdekat: kos.kampus_terdekat,
-    kecamatan: kos.kecamatan,
-    fasilitas: kos.fasilitas,
-    kontak_pemilik: `https://wa.me/${kos.kontak_pemilik}`,
+    ...kosPayload,
     image_url: coverUrl,
   }).select("id").single();
 
   if (error) {
     return { error: { ...error, message: `Simpan data kos gagal: ${error.message}` } };
+  }
+
+  const { error: varianError } = await syncKosVarians(supabase, insertedKos.id, normalizedVarians);
+  if (varianError) {
+    return { error: varianError };
   }
 
   const pembayaranPayload = buildPembayaranPayload(kos);
@@ -394,6 +509,7 @@ export async function TambahKos(kos: KosForm, imageFile: File | null, detailImag
 
 export async function UpdateKos(kosId: string, kos: KosForm, options: UpdateKosOptions) {
   const supabase = createClient();
+  const { normalizedVarians, kosPayload } = buildKosPayload(kos);
   const { data: currentKos, error: currentKosError } = await supabase.from("kos").select("*").eq("id", kosId).maybeSingle();
 
   if (currentKosError || !currentKos) {
@@ -426,20 +542,17 @@ export async function UpdateKos(kosId: string, kos: KosForm, options: UpdateKosO
   }
 
   const { error: updateError } = await supabase.from("kos").update({
-    nama_kos: kos.nama_kos,
-    kategori_kos: kos.kategori_kos,
-    harga: kos.harga,
-    jarak_kampus: kos.jarak_kampus,
-    alamat: kos.alamat,
-    kampus_terdekat: kos.kampus_terdekat,
-    kecamatan: kos.kecamatan,
-    fasilitas: kos.fasilitas,
-    kontak_pemilik: `https://wa.me/${kos.kontak_pemilik}`,
+    ...kosPayload,
     image_url: nextCoverUrl,
   }).eq("id", kosId);
 
   if (updateError) {
     return { error: { ...updateError, message: `Update data kos gagal: ${updateError.message}` } };
+  }
+
+  const { error: varianError } = await syncKosVarians(supabase, kosId, normalizedVarians);
+  if (varianError) {
+    return { error: varianError };
   }
 
   const pembayaranPayload = buildPembayaranPayload(kos);
