@@ -63,9 +63,13 @@ export default function ListKosPageClient({
   const normalizedSearch = normalizeSearch(searchValue);
 
   const filteredKos = kosList.filter((kos) => {
+    const facilities = new Set([
+      ...kos.fasilitas,
+      ...(kos.varian_kamar ?? []).flatMap((varian) => varian.fasilitas),
+    ]);
     const matchesHarga = kos.harga >= minimumHarga;
     const matchesType = selectedTypes.length === 0 || selectedTypes.includes(kos.kategori_kos);
-    const matchesFacilities = selectedFacilities.length === 0 || selectedFacilities.every((facility) => kos.fasilitas.includes(facility));
+    const matchesFacilities = selectedFacilities.length === 0 || selectedFacilities.every((facility) => facilities.has(facility));
     const searchableText = normalizeSearch([kos.nama_kos, kos.alamat, kos.kampus_terdekat, kos.kecamatan, kos.jarak_kampus].join(" "));
     const matchesSearch = normalizedSearch === "" || searchableText.includes(normalizedSearch);
 

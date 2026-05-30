@@ -136,16 +136,23 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
             <div className="mt-3 space-y-3">
               {varians.map((varian, index) => (
                 <div key={varian.id ?? `${varian.nama_varian}-${index}`} className="rounded-xl bg-slate-50 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-slate-900">{varian.nama_varian}</p>
-                      <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {varian.harga.toLocaleString("id-ID")}/bulan</p>
+                  <div className="flex items-start gap-3">
+                    {varian.image_url && (
+                      <img src={varian.image_url} alt={varian.nama_varian} className="h-20 w-24 shrink-0 rounded-lg object-cover" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-slate-900">{varian.nama_varian}</p>
+                          <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {varian.harga.toLocaleString("id-ID")}/bulan</p>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {varian.fasilitas.length > 0 ? varian.fasilitas.map((item) => (
+                          <span key={`${varian.id ?? index}-${item}`} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{item}</span>
+                        )) : <p className="text-sm text-slate-500">Fasilitas varian belum diatur.</p>}
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {varian.fasilitas.length > 0 ? varian.fasilitas.map((item) => (
-                      <span key={`${varian.id ?? index}-${item}`} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{item}</span>
-                    )) : <p className="text-sm text-slate-500">Fasilitas varian belum diatur.</p>}
                   </div>
                 </div>
               ))}

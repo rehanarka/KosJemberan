@@ -14,6 +14,7 @@ export type KosItem = {
   kampus_terdekat: string;
   kecamatan: string;
   fasilitas: string[];
+  varian_kamar?: KosVarian[];
   image: string;
   kontak_pemilik: string;
   created_at?: string | null;
@@ -27,6 +28,10 @@ export type KosVarian = {
   nama_varian: string;
   harga: number;
   fasilitas: string[];
+  image_url?: string | null;
+  image_file?: File | null;
+  old_image_url?: string | null;
+  remove_image?: boolean;
   urutan?: number | null;
 };
 
@@ -217,6 +222,10 @@ const normalizeVarians = (varians: KosVarian[] = []) =>
       nama_varian: item.nama_varian.trim(),
       harga: Number(item.harga ?? 0),
       fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+      image_url: item.remove_image ? null : item.image_url ?? null,
+      image_file: item.image_file ?? null,
+      old_image_url: item.old_image_url ?? null,
+      remove_image: item.remove_image ?? false,
       urutan: index + 1,
     }))
     .filter((item) => item.nama_varian !== "" && item.harga > 0);
@@ -242,6 +251,36 @@ const buildKosPayload = (kos: KosForm) => {
 };
 
 const syncKosVarians = async (supabase: ReturnType<typeof createClient>, kosId: string, varians: KosVarian[]) => {
+  const { data: existingRows } = await supabase.from("kos_varian").select("image_url").eq("kos_id", kosId);
+  const existingImageUrls = (existingRows ?? []).map((item: any) => item.image_url).filter(Boolean);
+  const nextImageUrls = new Set<string>();
+  const rows = [];
+
+  for (const [index, item] of varians.entries()) {
+    let imageUrl = item.remove_image ? "" : item.image_url ?? "";
+
+    if (item.image_file) {
+      const { publicUrl, error } = await uploadKosImage(supabase, item.image_file, `${kosId}-varian-${index + 1}`);
+      if (error) {
+        return { error: { ...error, message: `Upload foto varian gagal: ${error.message}` } };
+      }
+      imageUrl = publicUrl;
+    }
+
+    if (imageUrl) {
+      nextImageUrls.add(imageUrl);
+    }
+
+    rows.push({
+      kos_id: kosId,
+      nama_varian: item.nama_varian,
+      harga: item.harga,
+      fasilitas: item.fasilitas,
+      image_url: imageUrl || null,
+      urutan: item.urutan ?? index + 1,
+    });
+  }
+
   const { error: deleteError } = await supabase.from("kos_varian").delete().eq("kos_id", kosId);
 
   if (deleteError) {
@@ -249,22 +288,18 @@ const syncKosVarians = async (supabase: ReturnType<typeof createClient>, kosId: 
   }
 
   if (varians.length === 0) {
+    await Promise.all(existingImageUrls.map((url) => deleteKosImage(supabase, url)));
     return { error: null };
   }
-
-  const rows = varians.map((item, index) => ({
-    kos_id: kosId,
-    nama_varian: item.nama_varian,
-    harga: item.harga,
-    fasilitas: item.fasilitas,
-    urutan: item.urutan ?? index + 1,
-  }));
 
   const { error: insertError } = await supabase.from("kos_varian").insert(rows);
 
   if (insertError) {
     return { error: { ...insertError, message: `Simpan varian kamar gagal: ${insertError.message}` } };
   }
+
+  const imagesToDelete = existingImageUrls.filter((url) => !nextImageUrls.has(url));
+  await Promise.all(imagesToDelete.map((url) => deleteKosImage(supabase, url)));
 
   return { error: null };
 };
@@ -288,6 +323,7 @@ const mapKosVarianItem = (item: any): KosVarian => ({
   nama_varian: item.nama_varian ?? "",
   harga: Number(item.harga ?? 0),
   fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+  image_url: item.image_url ?? null,
   urutan: item.urutan ?? null,
 });
 
@@ -319,6 +355,7 @@ const mapKosItem = (item: any): KosItem => {
     kampus_terdekat: item.kampus_terdekat ?? "",
     kecamatan: item.kecamatan ?? "",
     fasilitas: Array.isArray(item.fasilitas) ? item.fasilitas : [],
+    varian_kamar: varians,
     image: item.image_url || "",
     kontak_pemilik: item.kontak_pemilik,
     created_at: item.created_at ?? null,

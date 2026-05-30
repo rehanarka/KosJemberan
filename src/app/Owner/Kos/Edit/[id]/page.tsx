@@ -38,6 +38,10 @@ const createInitialVarian = (): VarianFormState => ({
   nama_varian: "",
   harga: "",
   fasilitas: [],
+  image_file: null,
+  image_url: null,
+  old_image_url: null,
+  remove_image: false,
 });
 
 export default function OwnerEditKosPage() {
@@ -96,6 +100,10 @@ export default function OwnerEditKosPage() {
         nama_varian: item.nama_varian,
         harga: String(item.harga),
         fasilitas: item.fasilitas,
+        image_url: item.image_url ?? null,
+        old_image_url: item.image_url ?? null,
+        image_file: null,
+        remove_image: false,
         urutan: item.urutan,
       })));
       setForm({
@@ -138,6 +146,25 @@ export default function OwnerEditKosPage() {
 
   const handleVarianChange = (index: number, field: keyof VarianFormState, value: string) => {
     setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
+  };
+
+  const handleVarianImageChange = (index: number, file: File | null) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? {
+      ...item,
+      image_file: file,
+      old_image_url: item.old_image_url ?? item.image_url ?? null,
+      remove_image: false,
+    } : item));
+  };
+
+  const removeVarianImage = (index: number) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? {
+      ...item,
+      image_url: null,
+      image_file: null,
+      old_image_url: item.old_image_url ?? item.image_url ?? null,
+      remove_image: true,
+    } : item));
   };
 
   const handleVarianFasilitasChange = (index: number, value: string) => {
@@ -189,6 +216,10 @@ export default function OwnerEditKosPage() {
         nama_varian: item.nama_varian,
         harga: Number(item.harga),
         fasilitas: item.fasilitas,
+        image_url: item.remove_image ? null : item.image_url ?? null,
+        image_file: item.image_file ?? null,
+        old_image_url: item.old_image_url ?? null,
+        remove_image: item.remove_image ?? false,
         urutan: item.urutan,
       })),
     };
@@ -243,6 +274,10 @@ export default function OwnerEditKosPage() {
         nama_varian: item.nama_varian,
         harga: String(item.harga),
         fasilitas: item.fasilitas,
+        image_url: item.image_url ?? null,
+        old_image_url: item.image_url ?? null,
+        image_file: null,
+        remove_image: false,
         urutan: item.urutan,
       })));
     }
@@ -371,6 +406,20 @@ export default function OwnerEditKosPage() {
                               <input value={varian.harga} onChange={(e) => handleVarianChange(index, "harga", e.target.value.replace(/\D/g, ""))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00885D] focus:ring-2 focus:ring-emerald-100" />
                             </div>
                           </div>
+                          <div className="mt-4 rounded-xl border border-slate-200 p-4">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                              <label className="text-sm font-medium text-slate-700">Foto Varian</label>
+                              {(varian.image_url || varian.image_file) && (
+                                <button type="button" onClick={() => removeVarianImage(index)} className="text-sm font-medium text-red-600 hover:cursor-pointer">Hapus foto varian</button>
+                              )}
+                            </div>
+                            <input type="file" accept="image/*" onChange={(e) => handleVarianImageChange(index, e.target.files?.[0] ?? null)} className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
+                            {(varian.image_file || (varian.image_url && !varian.remove_image)) && (
+                              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                <img src={varian.image_file ? URL.createObjectURL(varian.image_file) : varian.image_url ?? ""} alt={varian.nama_varian || `Varian ${index + 1}`} className="h-32 w-full object-cover" />
+                              </div>
+                            )}
+                          </div>
                           <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
                             {fasilitasOptions.map((item) => (
                               <label key={`${item}-${index}`} className="flex items-center gap-2 text-sm text-slate-700">
@@ -450,6 +499,9 @@ export default function OwnerEditKosPage() {
                       <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
                         {varians.map((item, index) => (
                           <div key={`${item.nama_varian}-${index}`} className="text-sm text-slate-600">
+                            {(item.image_file || (item.image_url && !item.remove_image)) && (
+                              <img src={item.image_file ? URL.createObjectURL(item.image_file) : item.image_url ?? ""} alt={item.nama_varian || `Varian ${index + 1}`} className="mb-2 h-24 w-full rounded-lg object-cover" />
+                            )}
                             <p className="font-medium text-slate-900">{item.nama_varian || `Varian ${index + 1}`}</p>
                             <p>{item.harga ? `Rp ${Number(item.harga).toLocaleString("id-ID")}` : "Harga belum diisi"}{item.fasilitas.length > 0 ? ` - ${item.fasilitas.join(", ")}` : ""}</p>
                           </div>
