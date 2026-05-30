@@ -391,7 +391,7 @@ export default function OwnerEditKosPage() {
                     <div className="mt-4 space-y-4">
                       {varians.length === 0 && <div className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-sm text-slate-500">Belum ada varian. Kalau semua kamar sama, bagian ini boleh dibiarkan kosong.</div>}
                       {varians.map((varian, index) => (
-                        <div key={`${varian.nama_varian}-${index}`} className="rounded-xl border border-slate-200 p-4">
+                        <div key={varian.id ?? index} className="rounded-xl border border-slate-200 p-4">
                           <div className="flex items-center justify-between gap-3">
                             <h3 className="text-sm font-semibold text-slate-900">Varian {index + 1}</h3>
                             <button type="button" onClick={() => removeVarian(index)} className="text-sm font-medium text-red-600 hover:cursor-pointer">Hapus</button>
