@@ -27,6 +27,7 @@ create table if not exists public.kos_varian (
   harga integer not null check (harga > 0),
   fasilitas text[] default '{}',
   image_url text,
+  image_urls text[] default '{}',
   urutan integer default 1,
   created_at timestamp with time zone default now()
 );

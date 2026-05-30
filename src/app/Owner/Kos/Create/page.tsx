@@ -34,7 +34,9 @@ const createInitialVarian = (): VarianFormState => ({
   harga: "",
   fasilitas: [],
   image_file: null,
+  image_files: [],
   image_url: null,
+  image_urls: [],
 });
 
 export default function OwnerCreateKosPage() {
@@ -75,8 +77,8 @@ export default function OwnerCreateKosPage() {
     setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
   };
 
-  const handleVarianImageChange = (index: number, file: File | null) => {
-    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, image_file: file } : item));
+  const handleVarianImagesChange = (index: number, files: File[]) => {
+    setVarians((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, image_files: files, image_file: files[0] ?? null } : item));
   };
 
   const handleVarianFasilitasChange = (index: number, value: string) => {
@@ -149,7 +151,8 @@ export default function OwnerCreateKosPage() {
         nama_varian: item.nama_varian,
         harga: Number(item.harga),
         fasilitas: item.fasilitas,
-        image_file: item.image_file ?? null,
+        image_files: item.image_files ?? [],
+        image_file: item.image_files?.[0] ?? item.image_file ?? null,
       })),
     }, imageFile, detailImages);
 
@@ -279,10 +282,14 @@ export default function OwnerCreateKosPage() {
                         </div>
                         <div className="mt-4 rounded-xl border border-slate-200 p-4">
                           <label className="text-sm font-medium text-slate-700">Foto Varian</label>
-                          <input type="file" accept="image/*" onChange={(e) => handleVarianImageChange(index, e.target.files?.[0] ?? null)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
-                          {varian.image_file && (
-                            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                              <img src={URL.createObjectURL(varian.image_file)} alt={`Preview ${varian.nama_varian || `varian ${index + 1}`}`} className="h-32 w-full object-cover" />
+                          <input type="file" accept="image/*" multiple onChange={(e) => handleVarianImagesChange(index, Array.from(e.target.files ?? []))} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-[#00885D]" />
+                          {(varian.image_files ?? []).length > 0 && (
+                            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                              {(varian.image_files ?? []).map((file, fileIndex) => (
+                                <div key={`${file.name}-${fileIndex}`} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                  <img src={URL.createObjectURL(file)} alt={`Preview ${varian.nama_varian || `varian ${index + 1}`} ${fileIndex + 1}`} className="h-24 w-full object-cover" />
+                                </div>
+                              ))}
                             </div>
                           )}
                         </div>
@@ -327,7 +334,13 @@ export default function OwnerCreateKosPage() {
                     <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
                       {varians.map((item, index) => (
                         <div key={`${item.nama_varian}-${index}`} className="text-sm text-slate-600">
-                          {item.image_file && <img src={URL.createObjectURL(item.image_file)} alt={item.nama_varian || `Varian ${index + 1}`} className="mb-2 h-24 w-full rounded-lg object-cover" />}
+                          {(item.image_files ?? []).length > 0 && (
+                            <div className="mb-2 grid grid-cols-2 gap-2">
+                              {(item.image_files ?? []).slice(0, 4).map((file, fileIndex) => (
+                                <img key={`${file.name}-${fileIndex}`} src={URL.createObjectURL(file)} alt={item.nama_varian || `Varian ${index + 1}`} className="h-20 w-full rounded-lg object-cover" />
+                              ))}
+                            </div>
+                          )}
                           <p className="font-medium text-slate-900">{item.nama_varian || `Varian ${index + 1}`}</p>
                           <p>{item.harga ? `Rp ${Number(item.harga).toLocaleString("id-ID")}` : "Harga belum diisi"}{item.fasilitas.length > 0 ? ` - ${item.fasilitas.join(", ")}` : ""}</p>
                         </div>

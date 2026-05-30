@@ -15,6 +15,8 @@ type DetailKosViewProps = {
 
 export default function DetailKosView({ kos, photos, varians }: DetailKosViewProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedVarianIndex, setSelectedVarianIndex] = useState(0);
+  const [selectedVarianPhotoIndex, setSelectedVarianPhotoIndex] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaveLoading, setIsSaveLoading] = useState(false);
   const [openLoginModal, setOpenLoginModal] = useState(false);
@@ -27,6 +29,9 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
   }, [kos.image, photos]);
 
   const activeImage = gallery[currentIndex] || "https://placehold.co/800x600?text=KosJemberan";
+  const selectedVarian = varians[selectedVarianIndex] ?? varians[0];
+  const selectedVarianImages = selectedVarian?.image_urls?.length ? selectedVarian.image_urls : selectedVarian?.image_url ? [selectedVarian.image_url] : [];
+  const activeVarianImage = selectedVarianImages[selectedVarianPhotoIndex] ?? selectedVarianImages[0] ?? "";
 
   useEffect(() => {
     const loadSaveStatus = async () => {
@@ -40,6 +45,11 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
 
     loadSaveStatus();
   }, [kos.id]);
+
+  useEffect(() => {
+    setSelectedVarianIndex(0);
+    setSelectedVarianPhotoIndex(0);
+  }, [varians]);
 
   const handleToggleSave = async () => {
     setIsSaveLoading(true);
@@ -132,31 +142,66 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
         </div>
         {varians.length > 0 && (
           <div className="rounded-2xl border border-slate-200 p-4">
-            <p className="text-sm text-slate-500">Varian Kamar</p>
-            <div className="mt-3 space-y-3">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm text-slate-500">Varian Kamar</p>
+              <p className="text-xs text-slate-400">Pilih varian untuk lihat foto kamar, harga, dan fasilitasnya.</p>
+            </div>
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
               {varians.map((varian, index) => (
-                <div key={varian.id ?? `${varian.nama_varian}-${index}`} className="rounded-xl bg-slate-50 p-4">
-                  <div className="flex items-start gap-3">
-                    {varian.image_url && (
-                      <img src={varian.image_url} alt={varian.nama_varian} className="h-20 w-24 shrink-0 rounded-lg object-cover" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-slate-900">{varian.nama_varian}</p>
-                          <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {varian.harga.toLocaleString("id-ID")}/bulan</p>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {varian.fasilitas.length > 0 ? varian.fasilitas.map((item) => (
-                          <span key={`${varian.id ?? index}-${item}`} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{item}</span>
-                        )) : <p className="text-sm text-slate-500">Fasilitas varian belum diatur.</p>}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  key={varian.id ?? `${varian.nama_varian}-${index}`}
+                  onClick={() => {
+                    setSelectedVarianIndex(index);
+                    setSelectedVarianPhotoIndex(0);
+                  }}
+                  className={`shrink-0 rounded-xl border px-3 py-2 text-left text-sm transition hover:cursor-pointer ${selectedVarianIndex === index ? "border-[#00885D] bg-emerald-50 text-[#00885D]" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+                >
+                  <span className="block font-semibold">{varian.nama_varian}</span>
+                  <span className="mt-1 block text-xs">Rp {varian.harga.toLocaleString("id-ID")}</span>
+                </button>
               ))}
             </div>
+            {selectedVarian && (
+              <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                <div className="relative flex h-56 items-center justify-center bg-slate-100">
+                  {activeVarianImage ? (
+                    <AnimatePresence mode="wait">
+                      <motion.img key={activeVarianImage} src={activeVarianImage} alt={selectedVarian.nama_varian} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} exit={{ opacity: 0.35 }} transition={{ duration: 0.2 }} className="h-full w-full object-cover" />
+                    </AnimatePresence>
+                  ) : (
+                    <p className="px-4 text-center text-sm text-slate-400">Foto varian belum tersedia.</p>
+                  )}
+                  {selectedVarianImages.length > 1 && (
+                    <div className="absolute bottom-3 right-3 rounded-full bg-black/65 px-3 py-1 text-xs font-medium text-white">
+                      {selectedVarianPhotoIndex + 1} / {selectedVarianImages.length}
+                    </div>
+                  )}
+                </div>
+                {selectedVarianImages.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto border-t border-slate-200 bg-white p-3">
+                    {selectedVarianImages.map((imageUrl, imageIndex) => (
+                      <button type="button" aria-label={`Lihat foto ${selectedVarian.nama_varian} ${imageIndex + 1}`} key={`${imageUrl}-${imageIndex}`} onClick={() => setSelectedVarianPhotoIndex(imageIndex)} className={`shrink-0 overflow-hidden rounded-lg border hover:cursor-pointer ${selectedVarianPhotoIndex === imageIndex ? "border-[#00885D]" : "border-slate-200"}`}>
+                        <img src={imageUrl} alt={`${selectedVarian.nama_varian} ${imageIndex + 1}`} className="h-16 w-20 object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="p-4">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-semibold text-slate-900">{selectedVarian.nama_varian}</p>
+                      <p className="mt-1 text-sm font-medium text-[#00885D]">Rp {selectedVarian.harga.toLocaleString("id-ID")}/bulan</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {selectedVarian.fasilitas.length > 0 ? selectedVarian.fasilitas.map((item) => (
+                      <span key={`${selectedVarian.id ?? selectedVarianIndex}-${item}`} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600">{item}</span>
+                    )) : <p className="text-sm text-slate-500">Fasilitas varian belum diatur.</p>}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
         <div className="rounded-2xl border border-slate-200 p-4">
