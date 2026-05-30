@@ -81,8 +81,8 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
 
   return (
     <>
-    <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <section className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-24">
         <div className="relative flex h-72 items-center justify-center bg-slate-100 sm:h-84 lg:h-[34rem]">
           <AnimatePresence mode="wait">
             <motion.img key={activeImage} src={activeImage} alt={kos.nama_kos} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} exit={{ opacity: 0.35 }} transition={{ duration: 0.25 }} className="h-full w-full object-cover" />
@@ -155,16 +155,16 @@ export default function DetailKosView({ kos, photos, varians }: DetailKosViewPro
                     setSelectedVarianIndex(index);
                     setSelectedVarianPhotoIndex(0);
                   }}
-                  className={`shrink-0 rounded-xl border px-3 py-2 text-left text-sm transition hover:cursor-pointer ${selectedVarianIndex === index ? "border-[#00885D] bg-emerald-50 text-[#00885D]" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+                  className={`min-h-16 w-36 shrink-0 rounded-xl border px-3 py-2 text-left text-sm transition hover:cursor-pointer ${selectedVarianIndex === index ? "border-[#00885D] bg-emerald-50 text-[#00885D]" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
                 >
-                  <span className="block font-semibold">{varian.nama_varian}</span>
+                  <span className="line-clamp-1 block font-semibold">{varian.nama_varian}</span>
                   <span className="mt-1 block text-xs">Rp {varian.harga.toLocaleString("id-ID")}</span>
                 </button>
               ))}
             </div>
             {selectedVarian && (
               <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                <div className="relative flex h-56 items-center justify-center bg-slate-100">
+                <div className="relative flex h-56 items-center justify-center bg-slate-100 sm:h-64">
                   {activeVarianImage ? (
                     <AnimatePresence mode="wait">
                       <motion.img key={activeVarianImage} src={activeVarianImage} alt={selectedVarian.nama_varian} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} exit={{ opacity: 0.35 }} transition={{ duration: 0.2 }} className="h-full w-full object-cover" />

@@ -108,16 +108,16 @@ export default function KosDetailPage() {
             </div>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {similarKos.map((item) => (
-                <Link key={item.id} href={`/Kos/Detail/${item.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                  <img src={item.image || "https://placehold.co/400x300?text=KosJemberan"} alt={item.nama_kos} className="h-44 w-full object-cover" />
-                  <div className="p-4">
+                <Link key={item.id} href={`/Kos/Detail/${item.id}`} className="flex h-full min-h-[25rem] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                  <img src={item.image || "https://placehold.co/400x300?text=KosJemberan"} alt={item.nama_kos} className="h-44 w-full shrink-0 object-cover" />
+                  <div className="flex flex-1 flex-col p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{item.kategori_kos}</span>
-                      <span className="text-xs text-slate-400">{item.kecamatan}</span>
+                      <span className="shrink-0 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-[#00885D]">{item.kategori_kos}</span>
+                      <span className="truncate text-xs text-slate-400">{item.kecamatan}</span>
                     </div>
-                    <h3 className="mt-3 text-lg font-semibold text-slate-900">{item.nama_kos}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{item.jarak_kampus}</p>
-                    <p className="mt-3 font-bold text-[#00885D]">{formatHargaKos(item.harga, item.harga_min, item.harga_max)}</p>
+                    <h3 className="mt-3 line-clamp-2 min-h-12 text-lg font-semibold leading-6 text-slate-900">{item.nama_kos}</h3>
+                    <p className="mt-1 line-clamp-1 min-h-5 text-sm text-slate-500">{item.jarak_kampus}</p>
+                    <p className="mt-auto pt-4 text-base font-bold leading-6 text-[#00885D]">{formatHargaKos(item.harga, item.harga_min, item.harga_max)}</p>
                   </div>
                 </Link>
               ))}
