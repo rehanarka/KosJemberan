@@ -177,7 +177,10 @@ const getHargaDisplay = (harga: number, varians: KosVarian[] = []) => {
     return { harga, harga_min: harga, harga_max: harga };
   }
 
-  const hargaList = varians.map((item) => Number(item.harga ?? 0)).filter((item) => item > 0);
+  const hargaList = [
+    Number(harga ?? 0),
+    ...varians.map((item) => Number(item.harga ?? 0)),
+  ].filter((item) => item > 0);
 
   if (hargaList.length === 0) {
     return { harga, harga_min: harga, harga_max: harga };
