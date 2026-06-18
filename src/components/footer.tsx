@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {motion} from "motion/react"
 
-const adminWhatsapp = "628990507061";
+const adminWhatsapp = "6289672921741";
 
 type FooterLink = {
     label: string;
